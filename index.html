@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>FcWeb</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0f;--bg2:#161618;--bg3:#1e1e22;--txt:#f0f0f0;--txt2:#888;--acc:#ffb300;--acc2:#e09b00;--green:#2ecc71;--red:#e74c3c;--blue:#3498db;--purple:#9b59b6}
+.light-mode{--bg:#f0f2f5;--bg2:#fff;--bg3:#e8eaed;--txt:#111;--txt2:#555;--acc:#e09b00;--acc2:#c87f00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--txt);padding:16px;text-align:center;transition:.3s;min-height:100vh}
+h1{font-size:2rem;font-weight:900;background:linear-gradient(135deg,#ffb300,#ff6b00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:6px 0}
+h2{font-size:1.3rem;font-weight:700;color:var(--acc);margin:10px 0}
+h3{font-size:1rem;font-weight:600;margin:8px 0}
+button{padding:10px 16px;margin:4px;border:none;border-radius:10px;background:var(--acc);cursor:pointer;font-weight:700;font-size:.85rem;transition:.15s;color:#000;font-family:'Poppins',sans-serif}
+button:hover{background:var(--acc2);transform:scale(1.03)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-danger{background:#e74c3c;color:#fff}.btn-danger:hover{background:#c0392b}
+.btn-green{background:var(--green);color:#000}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:#2980b9}
+.btn-purple{background:var(--purple);color:#fff}.btn-purple:hover{background:#8e44ad}
+.btn-secondary{background:var(--bg3);color:var(--txt);border:1px solid #444}.btn-secondary:hover{background:#2a2a30}
+.small-btn{padding:4px 8px;font-size:11px;border-radius:6px;background:#444;color:#fff;border:none;cursor:pointer;margin:2px;font-family:'Poppins',sans-serif}
+.small-btn:hover{background:#555}
+.info-bar{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:8px 0}
+.info-chip{background:var(--bg2);border:1px solid #333;border-radius:20px;padding:6px 14px;font-size:.82rem;font-weight:600}
+.tabs{display:flex;justify-content:center;gap:5px;margin:12px 0;flex-wrap:wrap}
+.tab{padding:8px 13px;background:var(--bg2);border:2px solid #333;border-radius:10px;cursor:pointer;transition:.2s;font-size:.78rem;font-weight:600}
+.tab:hover{border-color:var(--acc)}
+.tab.active{background:var(--acc);color:#000;border-color:var(--acc)}
+.section{display:none}.section.active{display:block}
+
+#secret-admin-button{position:fixed;bottom:0;left:0;width:50px;height:50px;z-index:9999;background:#1a1a1a00;cursor:default}
+
+/* ===== CARTES ===== */
+.team{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0}
+.card{width:120px;height:225px;border-radius:14px;background:#1a1a1a;position:relative;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,.5);padding:8px;box-sizing:border-box;overflow:hidden;cursor:pointer;transition:.2s;border:1px solid rgba(255,255,255,0.1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 25px rgba(0,0,0,.7)}
+.card{content-visibility:auto;contain-intrinsic-size:150px 200px}
+.card.champions,.card.ligue1,.card.Laliga{will-change:transform,opacity;transform:translateZ(0)}
+.card img{width:100%;height:115px;object-fit:cover;object-position:top center;transform:scale(1.1);margin-top:5px;position:relative;z-index:1;mask-image:linear-gradient(to bottom,black 75%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,black 75%,transparent 100%)}
+.card .rating{position:absolute;top:8px;left:8px;font-weight:900;font-size:18px;z-index:5;text-shadow:1px 1px 2px #000}
+.card .position{position:absolute;top:8px;right:8px;font-weight:700;font-size:13px;z-index:5;text-shadow:1px 1px 2px #000}
+.card .actions{display:flex!important;position:absolute;bottom:35px;width:100%;left:0;justify-content:center;gap:10px;z-index:20}
+.card .actions button,.card .actions div,.card .actions .market-btn{background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.3);border-radius:4px;padding:4px;cursor:pointer;transition:0.2s;display:flex;align-items:center;justify-content:center}
+.card .actions button:hover{background:rgba(255,255,255,0.2);transform:scale(1.1)}
+.card .xp,.card .stats,.card .forme{display:none!important}
+.card .rating,.card .position{display:block!important}
+.card .player-name{position:absolute;bottom:10px;left:0;width:100%;background:none!important;color:#ffffff!important;font-size:12px;font-weight:900;text-transform:uppercase;z-index:10;text-align:center;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0px 2px 4px rgba(0,0,0,0.8)}
+.card.selected{box-shadow:0 0 0 3px var(--acc);transform:scale(1.04)}
+.card.locked{filter:grayscale(90%) brightness(.35)}
+
+/* ===== COULEURS RARETÉS ===== */
+.bronze{background:linear-gradient(165deg,#6d3e28 0%,#3d1f14 100%);border:2px solid #a67c52;box-shadow:inset 0 0 10px rgba(0,0,0,0.5)}
+.bronze .rating{color:#decba4}
+.silver{background:linear-gradient(165deg,#a8abb1 0%,#667480 100%);border:2px solid #d1d4d9}
+.silver .rating{color:#ffffff}
+.gold{background:linear-gradient(165deg,#f0cf65 0%,#7b5b00 100%);border:2px solid #ffea9e;box-shadow:0 0 10px rgba(123,91,0,0.4)}
+.gold .rating{color:#fff;text-shadow:0 0 5px rgba(0,0,0,0.5)}
+.Prime{background:linear-gradient(165deg,#00ff87 0%,#004d2c 100%);border:2px solid #55ffad;box-shadow:0 0 15px rgba(0,255,135,0.4)}
+.Prime::after{content:"PRIME";position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:7px;color:#fff;font-weight:900;letter-spacing:2px}
+.Prime::before{content:"";position:absolute;width:200%;height:200%;background:linear-gradient(45deg,transparent,rgba(0,255,21,0.1),transparent);transform:rotate(45deg);animation:shine 3s infinite}
+.card.champions{background:url('https://th.bing.com/th/id/OIP.mpzOUCIqRaGsxkGTcpi05AHaE8?w=256&h=180&c=7&r=0&o=7&pid=1.7&rm=3') no-repeat center center/cover!important;background-color:#153e69!important;position:relative;border:2px solid #fff!important;box-shadow:0 0 20px rgba(255,223,0,0.8),inset 0 0 15px rgba(255,255,255,0.5);overflow:hidden}
+.card.champions::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(0,0,0,0.6) 0%,rgba(0,0,0,0.3) 50%,rgba(0,0,0,0.6) 100%),linear-gradient(135deg,rgba(191,149,63,0.2) 0%,rgba(252,246,186,0.2) 50%,rgba(179,135,40,0.2) 100%);z-index:1}
+.card.champions::after{content:"";position:absolute;top:-100%;left:-100%;width:300%;height:300%;transform:rotate(45deg);animation:shine-champions 4s infinite;z-index:10;pointer-events:none}
+.card.champions .player-img{position:relative;z-index:5}
+.card.champions .player-name{color:#fff!important;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000;position:relative;z-index:15}
+.legend{background:linear-gradient(165deg,#ffffff 0%,#505050 100%);border:2px solid #000000;box-shadow:0 0 20px rgba(212,175,55,0.3)}
+.legend .rating{color:#1a1a1a}
+.legend .player-name{color:#1a1a1a}
+.HonourableMentionTOTY{background:linear-gradient(165deg,#1e3c72 0%,#2a5298 100%);border:2px solid #82b1ff;position:relative}
+.HonourableMentionTOTY::after{content:"TOTY HM";position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:7px;color:#82b1ff;font-weight:900}
+.TOTY{background:linear-gradient(165deg,#000f2e 0%,#003399 100%);border:2px solid #e5b80b;box-shadow:0 0 25px rgba(0,51,153,0.8),inset 0 0 20px rgba(229,184,11,0.2)}
+.TOTY .rating{color:#e5b80b}
+.TOTY::before{content:"";position:absolute;width:200%;height:200%;background:linear-gradient(45deg,transparent,rgb(41,70,165),transparent);transform:rotate(45deg);animation:shine 3s infinite}
+.mythic{background:linear-gradient(165deg,#111 0%,#000 100%);border:2px solid #ffb300;box-shadow:0 0 20px rgba(255,179,0,0.6)}
+.mythic::before{content:"";position:absolute;width:200%;height:200%;background:linear-gradient(45deg,transparent,rgba(255,255,255,0.1),transparent);transform:rotate(45deg);animation:shine 3s infinite}
+@keyframes shine{0%{left:-100%;top:-100%}100%{left:100%;top:100%}}
+.uel_primetime{background:url('https://th.bing.com/th/id/OIP.zbi5pJjbb4qYS2dUVu7twAHaEK?w=267&h=180&c=7&r=0&o=7&pid=1.7&rm=3') no-repeat center center/cover!important;background-color:#153e69!important;position:relative;border:2px solid #c79200!important;box-shadow:0 0 20px rgba(255,223,0,0.8),inset 0 0 15px rgba(255,255,255,0.5);overflow:hidden}
+.uel_primetime::after{content:"UEL PRIMETIME";position:absolute;top:3px;left:50%;transform:translateX(-50%);font-size:7px;color:#ff8c00;font-weight:900;white-space:nowrap}
+.uel_primetime::before{content:"";position:absolute;width:200%;height:200%;background:linear-gradient(45deg,transparent,rgba(255,94,0,0.1),transparent);transform:rotate(45deg);animation:shine 3s infinite}
+.uecl_primetime{background:linear-gradient(165deg,#4e8605 0%,#000000 100%);border:2px solid #4e8605;box-shadow:0 0 15px #4e8605}
+.uecl_primetime::after{content:"UECL PRIMETIME";position:absolute;top:3px;left:50%;transform:translateX(-50%);font-size:7px;color:#adff2f;font-weight:900;white-space:nowrap}
+.card.Ligue1{background:linear-gradient(165deg,#1b1dac 0%,#000000 100%);border:2px solid #b429c7;box-shadow:0 0 15px #010b30}
+.card.Ligue1 .rating{position:absolute;top:12px;left:12px;font-size:28px;font-weight:900;color:#ffffff;text-shadow:2px 2px 0px #003154;z-index:10}
+.card.Ligue1 .position{position:absolute;top:17px;right:12px;font-size:16px;font-weight:800;color:#ffffff;padding:2px 6px;border-radius:4px;z-index:10}
+.card.Ligue1 .player-name{position:absolute;bottom:10px;width:100%;text-align:center;font-weight:800;font-size:14.1px;color:#ffffff;text-transform:uppercase;letter-spacing:1px;background:linear-gradient(transparent,rgba(0,49,84,0.8));padding-bottom:5px;z-index:5}
+.card.Laliga{background:linear-gradient(165deg,#092850 0%,#04003d 100%);border:2px solid #ff7860;box-shadow:0 0 15px #010b30}
+.card.Laliga .rating{position:absolute;top:12px;left:12px;font-size:28px;font-weight:900;color:#ffffff;text-shadow:2px 2px 0px #003154;z-index:10}
+.card.Laliga .position{position:absolute;top:17px;right:12px;font-size:16px;font-weight:800;color:#ffffff;padding:2px 6px;border-radius:4px;z-index:10}
+.card.Laliga .player-name{position:absolute;bottom:10px;width:100%;text-align:center;font-weight:800;font-size:14.1px;color:#ffffff;text-transform:uppercase;letter-spacing:1px;background:linear-gradient(transparent,rgba(0,49,84,0.8));padding-bottom:5px;z-index:5}
+.card.PL{background:linear-gradient(165deg,#21d8df 0%,#09b9c5 100%);border:3px solid #0698bd;box-shadow:0 0 15px #21d8df}
+.card.PL .rating{position:absolute;top:12px;left:12px;font-size:28px;font-weight:900;color:#ffffff;text-shadow:2px 2px 0px #003154;z-index:10}
+.card.PL .position{position:absolute;top:17px;right:12px;font-size:16px;font-weight:800;color:#ffffff;padding:2px 6px;border-radius:4px;z-index:10}
+.card.PL .player-name{position:absolute;bottom:20px;width:100%;text-align:center;font-weight:900;font-size:18px;color:#ffffff;text-transform:uppercase;letter-spacing:1px;background:linear-gradient(transparent,rgba(0,49,84,0.8));padding-bottom:5px;z-index:5}
+.card.FutBirthday{background:linear-gradient(165deg,#8a32c5 0%,#3f29a1 100%);border:2px solid #b429c7;box-shadow:0 0 15px #010b30}
+.card.FutBirthday::before{content:"FUT BIRTHDAY";position:absolute;top:2px;left:0;width:100%;text-align:center;font-family:'Verdana',sans-serif;font-size:9px;font-weight:900;color:#ffffff;text-transform:uppercase;letter-spacing:1.5px;z-index:5;text-shadow:0 0 8px #ff00ff,1px 1px 2px #000}
+.card.StarPerformer{background:linear-gradient(165deg,#d3921a 0%,#e7ae34 100%);border:2px solid #e6c01b;box-shadow:0 0 15px #e6c01b}
+.card.StarPerformer .player-name{position:absolute;bottom:20px;width:100%;text-align:center;font-weight:900;font-size:13px;color:#ffffff;text-transform:uppercase;letter-spacing:0.1px;background:linear-gradient(transparent,#000000cc);padding-bottom:5px;z-index:5}
+.Answerthecall{background:linear-gradient(165deg,#1e3a8a 0%,#000000 100%);border:2px solid #6366f1;box-shadow:0 0 15px rgba(99,102,241,0.4);position:relative;overflow:hidden}
+.Answerthecall::before{content:"";position:absolute;inset:2px;border:1px solid rgba(34,211,238,0.3);border-radius:inherit;pointer-events:none;z-index:1}
+.Answerthecall::after{content:"ANSWER THE CALL";position:absolute;top:3px;left:50%;transform:translateX(-50%);font-size:8px;color:#6366f1;font-weight:900;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;text-shadow:0 0 5px rgba(99,102,241,0.8);z-index:10}
+
+/* ===== MODALS ===== */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.92);justify-content:center;align-items:center;z-index:2000;overflow-y:auto}
+.modal-inner{max-width:700px;padding:24px;text-align:left;background:var(--bg2);border-radius:16px;margin:16px;max-height:90vh;overflow-y:auto;border:1px solid #333}
+
+#sellModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0);backdrop-filter:blur(0px);justify-content:center;align-items:flex-end;z-index:9999;transition:background .35s,backdrop-filter .35s}
+#sellModal.open{display:flex;background:rgba(0,0,0,.75);backdrop-filter:blur(8px)}
+.sell-sheet{width:100%;max-width:480px;background:linear-gradient(160deg,#1a1a20,#111114);border-radius:24px 24px 0 0;border:1px solid rgba(255,255,255,.07);border-bottom:none;padding:0 0 32px;transform:translateY(100%);transition:transform .42s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
+#sellModal.open .sell-sheet{transform:translateY(0)}
+.sell-handle{width:44px;height:4px;border-radius:2px;background:#444;margin:14px auto 0}
+.sell-glow{position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,179,0,.18) 0%,transparent 70%);pointer-events:none}
+.sell-header{display:flex;flex-direction:column;align-items:center;padding:18px 24px 0;position:relative}
+.sell-card-preview{width:120px;height:168px;border-radius:14px;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.7);border:2px solid rgba(255,255,255,.12);margin-bottom:14px;animation:cardFloat 3s ease-in-out infinite}
+@keyframes cardFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+.sell-card-preview img{width:100%;height:100%;object-fit:cover;object-position:top}
+.sell-card-preview .sc-rating{position:absolute;top:8px;left:8px;font-weight:900;font-size:22px;color:#fff;text-shadow:1px 1px 3px #000;z-index:5}
+.sell-card-preview .sc-pos{position:absolute;top:10px;right:8px;font-size:11px;font-weight:700;color:#fff;text-shadow:1px 1px 3px #000;z-index:5}
+.sell-card-preview .sc-name{position:absolute;bottom:8px;left:0;width:100%;text-align:center;font-size:11px;font-weight:900;color:#fff;text-transform:uppercase;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;z-index:5}
+.sell-name{font-size:1.6rem;font-weight:900;letter-spacing:.03em;color:var(--txt)}
+.sell-rarity{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:3px 12px;font-size:.73rem;font-weight:600;color:var(--txt2);margin-top:4px}
+.sell-prices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:20px 20px 0}
+.price-tile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;transition:.2s;position:relative}
+.price-tile:hover{border-color:rgba(255,179,0,.4);background:rgba(255,179,0,.07)}
+.price-tile.selected{border-color:var(--acc);background:rgba(255,179,0,.12);box-shadow:0 0 0 2px rgba(255,179,0,.25)}
+.price-tile .pt-label{font-size:.68rem;color:var(--txt2);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.price-tile .pt-amount{font-size:1.35rem;font-weight:900;color:var(--acc);line-height:1}
+.price-tile .pt-pct{font-size:.67rem;color:var(--txt2);margin-top:2px}
+.price-tile .pt-badge{position:absolute;top:-6px;right:-6px;background:var(--acc);color:#000;font-size:.58rem;font-weight:900;padding:2px 6px;border-radius:10px;white-space:nowrap}
+.sell-custom{display:flex;align-items:center;gap:8px;padding:14px 20px 0}
+.sell-custom label{font-size:.78rem;color:var(--txt2);white-space:nowrap}
+.sell-custom-input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:var(--txt);font-family:'Poppins',sans-serif;font-size:.9rem;font-weight:700;padding:9px 14px;outline:none;transition:.2s}
+.sell-custom-input:focus{border-color:var(--acc);background:rgba(255,179,0,.06)}
+.sell-stats{display:flex;justify-content:center;gap:20px;padding:14px 20px 0}
+.mini-stat{text-align:center}
+.mini-stat .ms-val{font-size:1.3rem;font-weight:900;color:var(--txt)}
+.mini-stat .ms-lbl{font-size:.65rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.06em}
+.sell-divider{height:1px;background:rgba(255,255,255,.07);margin:16px 20px 0}
+.sell-actions{display:flex;gap:10px;padding:16px 20px 0}
+.sell-cancel-btn{flex:1;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--txt2);font-family:'Poppins',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:.2s}
+.sell-cancel-btn:hover{background:rgba(255,255,255,.08);color:var(--txt)}
+.sell-confirm-btn{flex:2;padding:14px;border-radius:12px;border:none;background:linear-gradient(135deg,#2ecc71,#1aaa5a);color:#fff;font-family:'Poppins',sans-serif;font-weight:900;font-size:.95rem;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
+.sell-confirm-btn:hover{transform:scale(1.02);box-shadow:0 8px 25px rgba(46,204,113,.3)}
+.sell-confirm-btn:active{transform:scale(.98)}
+.sell-card-preview.bronze{background:linear-gradient(165deg,#6d3e28,#3d1f14);border-color:#a67c52}
+.sell-card-preview.silver{background:linear-gradient(165deg,#a8abb1,#667480)}
+.sell-card-preview.gold{background:linear-gradient(165deg,#f0cf65,#7b5b00);border-color:#ffea9e}
+.sell-card-preview.legend{background:linear-gradient(165deg,#fff,#505050);border-color:#000}
+.sell-card-preview.Prime{background:linear-gradient(165deg,#00ff87,#004d2c);border-color:#55ffad}
+.sell-card-preview.mythic{background:linear-gradient(165deg,#111,#000);border-color:#ffb300}
+.sell-card-preview.champions{background:linear-gradient(165deg,#153e69,#0a2040);border-color:#fff}
+.sell-card-preview.TOTY{background:linear-gradient(165deg,#000f2e,#003399);border-color:#e5b80b}
+.sell-card-preview.HonourableMentionTOTY{background:linear-gradient(165deg,#1e3c72,#2a5298);border-color:#82b1ff}
+.sell-card-preview.Ligue1{background:linear-gradient(165deg,#1b1dac,#000);border-color:#b429c7}
+.sell-card-preview.Laliga{background:linear-gradient(165deg,#092850,#04003d);border-color:#ff7860}
+.sell-card-preview.PL{background:linear-gradient(135deg,#21d8df,#09b9c5);border-color:#0698bd}
+.sell-card-preview.FutBirthday{background:linear-gradient(165deg,#8a32c5,#3f29a1);border-color:#b429c7}
+.sell-card-preview.StarPerformer{background:linear-gradient(165deg,#d3921a,#e7ae34);border-color:#e6c01b}
+.sell-card-preview.uel_primetime{background:linear-gradient(165deg,#ff4500,#4b1a00);border-color:#ff8c00}
+.sell-card-preview.uecl_primetime{background:linear-gradient(165deg,#00ff00,#002200);border-color:#adff2f}
+.sell-chance-bar{padding:10px 20px 0;display:flex;flex-direction:column;gap:4px}
+.sell-chance-label{font-size:.72rem;color:var(--txt2);display:flex;justify-content:space-between}
+.sell-chance-track{height:6px;background:#222;border-radius:4px;overflow:hidden}
+.sell-chance-fill{height:100%;border-radius:4px;transition:width .4s,background .4s}
+.card.pending-sale{filter:brightness(.5) sepia(1) hue-rotate(10deg);position:relative}
+.card.pending-sale::after{content:'⏳ En vente';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;color:#ffb300;background:rgba(0,0,0,.55);border-radius:14px;z-index:20}
+.sell-toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);border-radius:14px;padding:12px 22px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:.88rem;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .4s;z-index:10000;white-space:nowrap;pointer-events:none}
+.sell-toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.sell-toast.success{background:linear-gradient(135deg,#1d4a2a,#145220);border:1px solid rgba(46,204,113,.4);color:#2ecc71}
+.sell-toast.fail{background:linear-gradient(135deg,#4a1d1d,#521414);border:1px solid rgba(231,76,60,.4);color:#e74c3c}
+.sell-toast.info{background:linear-gradient(135deg,#1d2e4a,#142552);border:1px solid rgba(52,152,219,.4);color:#3498db}
+
+/* ===== AUTH ===== */
+.auth-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#0d0d0f,#1a1a2e);display:flex;justify-content:center;align-items:center;z-index:9000}
+.auth-box{background:var(--bg2);border:1px solid #333;border-radius:20px;padding:32px;max-width:380px;width:90%;text-align:center}
+.auth-input{width:100%;padding:12px 16px;border-radius:10px;border:2px solid #444;background:var(--bg3);color:var(--txt);font-family:'Poppins',sans-serif;font-size:.9rem;margin:6px 0;outline:none;transition:.2s}
+.auth-input:focus{border-color:var(--acc)}
+.auth-tabs{display:flex;gap:4px;margin-bottom:18px}
+.auth-tab{flex:1;padding:9px;border-radius:8px;cursor:pointer;border:none;background:var(--bg3);color:var(--txt2);font-family:'Poppins',sans-serif;font-weight:600;font-size:.83rem}
+.auth-tab.active{background:var(--acc);color:#000}
+.auth-error{color:#e74c3c;font-size:.8rem;margin:6px 0;min-height:18px}
+
+/* ===== PACK ANIMATION ===== */
+.pack-animation{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.96);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:1000;overflow-y:auto;padding:16px}
+.pack-animation h2{color:var(--acc);margin-bottom:12px;font-size:1.4rem}
+.pack-card{width:120px;height:200px;margin:6px;border-radius:12px;transform:scale(0) rotateY(90deg);animation:cardReveal .5s forwards}
+@keyframes cardReveal{to{transform:scale(1) rotateY(0deg)}}
+
+/* ===== MATCH ===== */
+.match-result{background:var(--bg2);padding:10px 14px;margin:5px 0;border-radius:10px;border-left:4px solid var(--acc);text-align:left;font-size:.83rem}
+.match-result.victoire{border-left-color:var(--green)}
+.match-result.defaite{border-left-color:var(--red)}
+.match-result.nul{border-left-color:#f39c12}
+
+/* ===== RÉALISATIONS ===== */
+.real-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0}
+.real-card{background:var(--bg2);border-radius:12px;padding:13px;text-align:left;border-left:4px solid #444;transition:.2s}
+.real-card.completed{border-left-color:var(--green);background:linear-gradient(135deg,rgba(46,204,113,.07),transparent)}
+.real-card.locked{opacity:.5}
+.real-card h4{font-size:12px;margin-bottom:3px}
+.real-desc{font-size:11px;color:var(--txt2);margin-bottom:6px}
+.real-meta{display:flex;justify-content:space-between;align-items:center}
+.real-badge{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;background:#444;color:#fff}
+.real-badge.ok{background:var(--green);color:#003a1a}
+.progress-bar{background:#333;border-radius:6px;height:4px;margin:5px 0;overflow:hidden}
+.progress-fill{height:100%;border-radius:6px;background:var(--green);transition:.3s}
+.cat-title{font-size:1rem;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px;border-bottom:2px solid #333;padding-bottom:5px;text-align:left}
+
+/* ===== PASSE ===== */
+.passe-header{background:linear-gradient(135deg,var(--acc),#ff6b00);border-radius:14px;padding:14px;margin:10px 0;color:#000;font-weight:700}
+.passe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}
+.passe-card{background:var(--bg2);border-radius:10px;padding:10px;text-align:left;border:1px solid #333}
+.passe-card.reached{border-color:var(--green);background:linear-gradient(135deg,rgba(46,204,113,.07),transparent)}
+.passe-card.current{border-color:var(--acc);box-shadow:0 0 10px rgba(255,179,0,.2)}
+.passe-card .lvl{font-weight:700;color:var(--acc);font-size:.82rem;margin-bottom:3px}
+.passe-card .reward{font-size:.76rem;color:var(--txt2)}
+.xp-bar-container{background:var(--bg3);border-radius:10px;height:10px;margin:8px 0;overflow:hidden}
+.xp-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--acc),#ff6b00);transition:.5s}
+
+/* ===== MARCHÉ ===== */
+.marche-timer{background:var(--bg2);border-radius:10px;padding:8px;margin:6px 0;border:1px solid #333;font-size:.83rem}
+.encheres-card{background:var(--bg2);border-radius:14px;padding:14px;margin:8px;border:2px solid var(--blue);text-align:left;max-width:340px;display:inline-block;vertical-align:top}
+.encheres-log{background:var(--bg3);border-radius:8px;padding:8px;max-height:120px;overflow-y:auto;font-size:.76rem;margin:6px 0}
+
+/* ===== STATS ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat-card{background:var(--bg2);border-radius:12px;padding:14px;text-align:center;border:1px solid #333}
+.stat-card .val{font-size:1.6rem;font-weight:900;color:var(--acc)}
+.stat-card .lbl{font-size:.75rem;color:var(--txt2);margin-top:3px}
+.buteur-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;background:var(--bg2);margin:4px 0;font-size:.83rem}
+.buteur-rank{font-weight:900;color:var(--acc);width:24px}
+
+/* ===== POPUP ===== */
+.popup{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);display:none;justify-content:center;align-items:center;z-index:9999;backdrop-filter:blur(4px)}
+.popup-content{background:var(--bg2);border:2px solid var(--acc);border-radius:16px;padding:22px 28px;text-align:center;animation:popIn .3s ease-out;max-width:380px;width:90%}
+.popup-content h3{color:var(--acc);margin-bottom:8px;font-size:1.2rem}
+.popup-content p{margin-bottom:12px;color:var(--txt2);font-size:.88rem}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.theme-toggle{position:fixed;top:14px;right:14px;z-index:100;font-size:1.2rem;background:var(--bg2);border:1px solid #444;border-radius:50%;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}
+select{background:var(--bg2);color:var(--txt);border:1px solid #444;border-radius:8px;padding:6px 10px;font-family:'Poppins',sans-serif;font-size:.85rem;cursor:pointer}
+.player-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.detail-item{background:var(--bg3);border-radius:8px;padding:10px;text-align:center}
+.detail-item .val{font-size:1.3rem;font-weight:900;color:var(--acc)}
+.detail-item .lbl{font-size:.72rem;color:var(--txt2)}
+footer{text-align:center;padding:18px;font-size:.73rem;opacity:.35;color:var(--txt)}
+input[type="text"],input[type="password"]{width:100%;padding:11px 14px;border-radius:10px;border:2px solid #444;background:var(--bg3);color:var(--txt);font-family:'Poppins',sans-serif;font-size:.88rem;margin:5px 0;outline:none;transition:.2s;box-sizing:border-box}
+input:focus{border-color:var(--acc)}
+
+/* ===== CATALOGUE FILTRES ===== */
+.catalogue-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.catalogue-filters select{flex:1;min-width:140px}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-box">
+    <h2>⚽ FcWeb</h2>
+    <p style="color:var(--txt2);font-size:.83rem;margin-bottom:18px">Connecte-toi pour jouer</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">🔑 Connexion</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">📝 Inscription</button>
+    </div>
+    <div id="authLoginForm">
+      <input type="text" id="loginUser" placeholder="Nom de compte" autocomplete="username">
+      <input type="password" id="loginPass" placeholder="Mot de passe" autocomplete="current-password">
+      <div class="auth-error" id="loginError"></div>
+      <button onclick="seConnecter()" style="width:100%;margin-top:8px;padding:12px">🔑 Se connecter</button>
+    </div>
+    <div id="authRegisterForm" style="display:none">
+      <input type="text" id="regUser" placeholder="Nom de compte (3-16 caractères)" autocomplete="username">
+      <input type="password" id="regPass" placeholder="Mot de passe (min 4 caractères)" autocomplete="new-password">
+      <input type="password" id="regPass2" placeholder="Confirmer le mot de passe" autocomplete="new-password">
+      <div class="auth-error" id="registerError"></div>
+      <button onclick="sInscrire()" style="width:100%;margin-top:8px;padding:12px">📝 Créer le compte</button>
+    </div>
+    <p style="font-size:.72rem;color:var(--txt2);margin-top:12px;opacity:.6">Les données sont sauvegardées localement.</p>
+  </div>
+</div>
+
+<!-- POPUP -->
+<div id="resultPopup" class="popup">
+  <div class="popup-content">
+    <h3 id="resultTitle"></h3>
+    <p id="resultCoins"></p>
+    <button onclick="closePopup()">OK ✓</button>
+  </div>
+</div>
+
+<button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+
+<div id="mainApp" style="display:none">
+<h1>⚽ FcWeb</h1>
+<div class="info-bar">
+  <div class="info-chip" id="coins">💰 1000</div>
+  <div class="info-chip" id="xp">⭐ Niv.1</div>
+  <div class="info-chip" id="stats">📊 0V/0M</div>
+  <div class="info-chip" id="divInfo">🏟️ Div.10</div>
+  <div class="info-chip" id="userChip" onclick="seDeconnecter()" style="cursor:pointer;border-color:var(--acc)" title="Cliquer pour se déconnecter">👤 ---</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showSection('accueil',this)">🏠 Accueil</div>
+  <div class="tab" onclick="showSection('equipe',this)">👥 Équipe</div>
+  <div class="tab" onclick="showSection('competition',this)">⚔️ Compétition</div>
+  <div class="tab" onclick="showSection('marche',this)">🏪 Marché</div>
+  <div class="tab" onclick="showSection('passe',this)">🎫 Passe</div>
+  <div class="tab" onclick="showSection('realisations',this)">🏅 Réals</div>
+  <div class="tab" onclick="showSection('statsPage',this)">📊 Stats</div>
+</div>
+
+<!-- ACCUEIL -->
+<div id="accueil" class="section active">
+  <div style="background:var(--bg2);border-radius:14px;padding:14px;margin:8px 0;display:inline-flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center">
+    <label style="font-weight:600;font-size:.88rem">Formation :
+      <select id="formation" onchange="majUI()">
+        <option value="433">4-3-3 (+2 ATT)</option>
+        <option value="442">4-4-2 (+2 MIL)</option>
+        <option value="352">5-3-2 (+2 DEF)</option>
+      </select>
+    </label>
+  </div>
+  <div style="margin:10px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:5px">
+    <button onclick="afficherCatalogue()">📖 Catalogue</button>
+    <button onclick="acheterPack('standard')">🎁 Standard (200)</button>
+    <button onclick="acheterPack('premium')">💎 Premium (500)</button>
+    <button onclick="acheterPack('legende')">🏆 Légende (1000)</button>
+    <button onclick="afficherRegles()" class="btn-secondary">📜 Règles</button>
+    <button onclick="resetSauvegarde()" class="btn-danger">🗑️ Reset</button>
+    <div id="secret-admin-button" onclick="addSecretCoins()"></div>
+  </div>
+  <h3>📋 Quêtes du jour</h3>
+  <div id="quetes" style="background:var(--bg2);border-radius:12px;padding:11px;margin:7px auto;max-width:500px;font-size:.85rem"></div>
+  <h3>📊 Derniers matchs</h3>
+  <div id="historique" style="max-width:600px;margin:0 auto"></div>
+</div>
+
+<!-- ÉQUIPE -->
+<div id="equipe" class="section">
+  <h2>👥 Mon Équipe</h2>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:10px 0">
+    <button onclick="demarrerEchange()">🔄 Échanger 3 joueurs</button>
+    <button onclick="annulerEchange()" id="annulerBtn" style="display:none" class="btn-danger">❌ Annuler</button>
+  </div>
+  <div id="echangeInfo" style="display:none;background:rgba(255,179,0,.1);border:1px solid var(--acc);border-radius:10px;padding:9px;margin:7px;font-size:.85rem">
+    🔄 Sélectionne 3 joueurs à échanger — <span id="echangeCount">0</span>/3
+  </div>
+  <div id="equipeList" class="team"></div>
+</div>
+
+<!-- COMPÉTITION -->
+<div id="competition" class="section">
+  <h2>⚔️ Compétitions</h2>
+  <div id="divDisplay" style="background:var(--bg2);border-radius:12px;padding:12px;margin:8px auto;max-width:400px"></div>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0">
+    <button onclick="lancerTournoi()" style="padding:12px 20px">⚔️ Match simple</button>
+    <button onclick="lancerChampionnat()" id="champBtn" style="padding:12px 20px">🏆 Championnat (5 matchs)</button>
+    <button onclick="lancerTournoiElimination()" id="tournoiBtn" class="btn-purple" style="padding:12px 20px">🏆 Tournoi Élimination (8 équipes)</button>
+  </div>
+  <div id="champProgress"></div>
+  <div id="tournoiBracket"></div>
+</div>
+
+<!-- MARCHÉ -->
+<div id="marche" class="section">
+  <h2>🏪 Marché</h2>
+  <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0">
+    <button onclick="switchMarche('vente')" id="mVenteBtn" class="btn-green">💼 Mes joueurs</button>
+    <button onclick="switchMarche('achat')" id="mAchatBtn" class="btn-secondary">🛒 Marché normal</button>
+    <button onclick="switchMarche('encheres')" id="mEncheresBtn" class="btn-blue">📈 Enchères</button>
+  </div>
+  <div id="marcheVente" class="marche-section">
+    <h3>💼 Vos joueurs à vendre</h3>
+    <div id="marcheVenteList" class="team"></div>
+  </div>
+  <div id="marcheAchat" class="marche-section" style="display:none">
+    <div id="timerMarche" class="marche-timer"></div>
+    <div id="marcheAchatList" class="team"></div>
+  </div>
+  <div id="marcheEncheres" class="marche-section" style="display:none">
+    <div id="encheresContent"></div>
+  </div>
+</div>
+
+<!-- PASSE -->
+<div id="passe" class="section">
+  <h2>🎫 Passe de Saison</h2>
+  <div class="passe-header" id="passeHeader"></div>
+  <div class="xp-bar-container"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+  <p style="font-size:.78rem;color:var(--txt2);margin-bottom:12px">+5 XP passe par but marqué</p>
+  <div id="paliersList" class="passe-grid"></div>
+</div>
+
+<!-- RÉALISATIONS -->
+<div id="realisations" class="section">
+  <h2>🏅 Réalisations</h2>
+  <div id="realisationsList"></div>
+</div>
+
+<!-- STATS -->
+<div id="statsPage" class="section">
+  <h2>📊 Statistiques détaillées</h2>
+  <div id="statsContent"></div>
+</div>
+</div>
+
+<!-- MODALS -->
+<div id="catalogueModal" class="modal">
+  <div class="modal-inner">
+    <h2>📖 Catalogue complet</h2>
+    <div class="catalogue-filters">
+      <select id="catalogueFilter" onchange="filtrerCatalogue()">
+        <option value="all">Toutes raretés</option>
+        <option value="bronze">Bronze</option>
+        <option value="silver">Silver</option>
+        <option value="gold">Gold</option>
+        <option value="legend">Légende</option>
+        <option value="Prime">Prime</option>
+        <option value="mythic">Mythique</option>
+        <option value="Ligue1">Ligue 1</option>
+        <option value="Laliga">La Liga</option>
+        <option value="PL">Premier League</option>
+        <option value="FutBirthday">FUT Birthday</option>
+        <option value="StarPerformer">Star Performer</option>
+        <option value="uel_primetime">UEL Primetime</option>
+        <option value="uecl_primetime">UECL Primetime</option>
+        <option value="Answerthecall">Answer The Call</option>
+        <option value="champions">Champions League</option>
+        <option value="HonourableMentionTOTY">HM TOTY</option>
+        <option value="TOTY">TOTY</option>
+      </select>
+      <select id="catalogueFilterPos" onchange="filtrerCatalogue()">
+        <option value="all">Tous postes</option>
+        <option value="GK">🧤 GK</option>
+        <option value="CB">🛡️ CB</option>
+        <option value="LB">↙️ LB</option>
+        <option value="RB">↘️ RB</option>
+        <option value="CDM">🔩 CDM</option>
+        <option value="CM">⚙️ CM</option>
+        <option value="CAM">🎯 CAM</option>
+        <option value="LM">◀️ LM</option>
+        <option value="RM">▶️ RM</option>
+        <option value="LW">↖️ LW</option>
+        <option value="RW">↗️ RW</option>
+        <option value="ST">⚽ ST</option>
+      </select>
+      <span id="catalogueCount" style="font-size:.8rem;color:var(--txt2);white-space:nowrap"></span>
+    </div>
+    <div id="catalogueList" class="team"></div>
+    <button onclick="fermerCatalogue()" class="btn-danger" style="margin-top:12px">❌ Fermer</button>
+  </div>
+</div>
+
+<!-- SELL MODAL -->
+<div id="sellModal">
+  <div class="sell-sheet">
+    <div class="sell-glow"></div>
+    <div class="sell-handle"></div>
+    <div class="sell-header">
+      <div class="sell-card-preview" id="scPreview">
+        <img id="scImg" src="" alt="" onerror="this.style.display='none'">
+        <div class="sc-rating" id="scRating"></div>
+        <div class="sc-pos" id="scPos"></div>
+        <div class="sc-name" id="scName"></div>
+      </div>
+      <div class="sell-name" id="sellPlayerName"></div>
+      <div class="sell-rarity" id="sellRarity"></div>
+    </div>
+    <div class="sell-stats">
+      <div class="mini-stat"><div class="ms-val" id="ssMatchs">0</div><div class="ms-lbl">Matchs</div></div>
+      <div class="mini-stat"><div class="ms-val" id="ssButs">0</div><div class="ms-lbl">Buts</div></div>
+      <div class="mini-stat"><div class="ms-val" id="ssPasses">0</div><div class="ms-lbl">Passes</div></div>
+    </div>
+    <div class="sell-divider"></div>
+    <div class="sell-prices" id="sellPrices"></div>
+    <div class="sell-chance-bar">
+      <div class="sell-chance-label"><span>Chance de vente</span><span id="sellChancePct">—</span></div>
+      <div class="sell-chance-track"><div class="sell-chance-fill" id="sellChanceFill" style="width:0%"></div></div>
+    </div>
+    <div class="sell-custom">
+      <label>Prix perso :</label>
+      <input class="sell-custom-input" type="number" id="sellCustomInput" placeholder="Max = prix marché" min="1">
+    </div>
+    <div class="sell-divider"></div>
+    <div class="sell-actions">
+      <button class="sell-cancel-btn" onclick="fermerVente()">Annuler</button>
+      <button class="sell-confirm-btn" onclick="confirmerVente()">
+        📤 Mettre en vente · <span id="sellFinalPrice">0</span> coins
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sell-toast" id="sellToast"><span id="toastMsg"></span></div>
+
+<div id="packAnim" class="pack-animation">
+  <h2 id="packAnimTitle">🎉 Ouverture du pack !</h2>
+  <div id="packProbas" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0;max-width:500px"></div>
+  <div id="packCards" class="team"></div>
+  <button onclick="fermerPack()" style="margin-top:14px">✅ Fermer</button>
+</div>
+
+<div id="reglesModal" class="modal">
+  <div class="modal-inner">
+    <h2>📜 Règles du jeu</h2>
+    <div style="line-height:1.9;font-size:.85rem">
+      <p>🎁 <strong>Packs :</strong> Standard (200) · Premium (500) · Légende (1000)</p>
+      <p>⚔️ <strong>Match simple :</strong> +300 victoire · +100 nul · +50 défaite</p>
+      <p>🏆 <strong>Championnat :</strong> 5 matchs · +200 coins/victoire en fin</p>
+      <p>🏆 <strong>Tournoi Élimination :</strong> 8 équipes · 3 matchs · grand prix si victoire</p>
+      <p>📈 <strong>Enchères :</strong> Mets un joueur aux enchères 10 min — les bots surenchérissent !</p>
+      <p>💰 <strong>Marché normal :</strong> Achète/vends des joueurs (renouvèle toutes les 5 min)</p>
+      <p>⭐ <strong>XP joueur :</strong> 50 XP = +1 note définitive</p>
+      <p>📊 <strong>Forme :</strong> Victoire +5% · défaite -5% · impact sur les notes</p>
+      <p>🔄 <strong>Échange :</strong> 3 joueurs → 1 de rareté supérieure</p>
+      <p>🎫 <strong>Passe de saison :</strong> +5 XP par but · paliers = récompenses</p>
+      <p>⚽ <strong>Formations :</strong> 4-3-3 +2 ATT · 4-4-2 +2 MIL · 5-3-2 +2 DEF</p>
+      <p>🏟️ <strong>Division :</strong> 10 victoires = promotion · défaites = relégation</p>
+    </div>
+    <button onclick="fermerRegles()" class="btn-green" style="margin-top:12px">✅ OK !</button>
+  </div>
+</div>
+
+<div id="playerDetailModal" class="modal">
+  <div class="modal-inner">
+    <div id="playerDetailContent"></div>
+    <button onclick="fermerPlayerDetail()" class="btn-danger" style="margin-top:12px">❌ Fermer</button>
+  </div>
+</div>
+
+<script>
+const joueursBase=[
+  
+  /* ============================ mythic ============================ */
+ { nom:"Cristiano Ronaldo", position:"ST", note:99, rarete:"mythic", img:"https://cdn3.futbin.com/content/fifa26/img/players/20801.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=5531848a81ebdef1c7ac248652c01d7e" },
+  { nom:"Lionel Messi", position:"RW", note:99, rarete:"mythic", img:"https://cdn3.futbin.com/content/fifa26/img/players/158023.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=bcf73299aba212531942a99b5e47ce7e" },
+    /* ============================ legend ============================ */
+  { nom:"Pelé", position:"ST", note:95, rarete:"legend" , img:"https://cdn3.futbin.com/content/fifa26/img/players/237067.png?fm=png&ixlib=java-2.1.0&verzion=3&w=162&s=d25962690c37a24ba3f40e79e171a264" },  
+  { nom:"Ronaldo", position:"ST", note:94, rarete:"legend" , img: "https://cdn3.futbin.com/content/fifa26/img/players/37576.png?fm=png&ixlib=java-2.1.0&verzion=3&w=162&s=bdf5f92c4d606685fb57300b8f14147f" },
+  { nom:"Zidane", position:"CAM", note:94, rarete:"legend" , img: "https://cdn3.futbin.com/content/fifa26/img/players/1397.png?fm=png&ixlib=java-2.1.0&verzion=3&w=162&s=7f431f951f189210f46393297cad7fb8" },
+  { nom:"Gullit", position:"CM", note:91, rarete:"legend" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/214100.png?fm=png&ixlib=java-2.1.0&verzion=3&w=162&s=29d968ba83af607a3e51a0b410a07a06" },
+   /*============================= gold ============================ */
+  { nom:"O. Dembélé", position:"RW", note:90, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/231443.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=c8c538b60934760418d3028f62379d26" },
+  { nom:"E. Haaland", position:"ST", note:89, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/239085.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=e617f2ec4ed6163e30dc0ab21fe5b586" },
+  { nom:"V. van Dijk", position:"CB", note:90, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/203376.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=2b9ae4559efb08e77d2bc18b1af3e77d" },
+  { nom:"G. Donnarumma", position:"GK", note:91, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/230621.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=58067b445281eca125835f2aaf5cdb9d" },
+  { nom:"Raphinha", position:"LW", note:89, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/233419.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=f76660878ef40dabefb44c5c30cde82c" },
+  { nom:"Pedri", position:"CM", note:91, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/251854.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=6334d825faadf7ba8f482cd3d6a6b304" },
+  { nom:"B. Saka", position:"RW", note:90, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/246669.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=f82ee27eabd85381dacecf358af6038a" },
+  { nom:"C. Palmer", position:"CAM", note:90, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/257534.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=d2b72696872749b243674b0e47ec5848" },
+  { nom:"O. Marmoush", position:"ST", note:85, rarete:"silver" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/256675.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=9506206d6a3beae40d2df22701a6b7a5" },
+  { nom:"B. Barcola", position:"LW", note:88, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/264652.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=5405fffe12c50e7a064ca40664ea0079" },
+  { nom:"M. Greenwood", position:"RM", note:86, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/246147.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=a7389c7009ccbc1cec5e9b3f6886689e" },
+  { nom:"K.Mbappé", position:"ST", note:88, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/231747.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=b4e5e7f6befbe7fcc72ccfb1fe8e9984" },
+  { nom:"J. Gvardiol", position:"CB", note:87, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/251517.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=a582d8d5dd7041b1dff3cc053ed83138" },
+  { nom:"Rafael Leão", position:"LW", note:85, rarete:"silver" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/241721.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=81bcde25d82d0bccf78a827ff2cfa4ad" },
+  { nom:"A. Tchouaméni", position:"CDM", note:87, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/241637.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=9884c320a4d05ad4075612470c82e721" },
+  { nom:"Éder Militão", position:"CB", note:87, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/240130.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=34fb031599e2691f39ac2b6a6fa7871e" },
+  { nom:"A. Davies", position:"LB", note:87, rarete:"gold" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/234396.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=45a65802ee5a335e460159a8fc15833c" },
+  { nom:"D. Dumfries", position:"RB", note:84, rarete:"silver" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/233096.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=1c7a5bd9ea17993d3b36b8f0cbe08cc7" },
+  { nom:"B. Pavard", position:"CB", note:84, rarete:"silver" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/226851.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=0e7837ee23fbe75b115a5f2a3f6c058b" },
+  { nom:"G. Rulli", position:"GK", note:82, rarete:"silver" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/215316.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=9f62882b4fabb3f0f77c5f8c51378b4f" },
+  { nom:"N. Aguerd", position:"CB", note:82, rarete:"silver" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/244749.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=2a28feeffffe1469f2a0f80b347b3aaf" },
+  /* ============================ Bronze ============================ */
+  { nom:"Fermín", position:"CAM", note:80, rarete:"bronze" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/277179.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=9c8f6b2a3aeec323e485f3223cfc4ced" },
+  { nom:"Andreï Santos", position:"CM", note:80, rarete:"bronze" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/273018.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=73679842c519703ef1ea9ee082448936" },
+  { nom:"Houssem Aouar", position:"CM", note:79, rarete:"bronze", img:"https://cdn3.futbin.com/content/fifa26/img/players/234906.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=6a3568b808dafa35e593be2664e2c82a" },
+  { nom:"Igor Paixão", position:"LM", note:81, rarete:"bronze" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/271400.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=c39cc083079ea7d452e1050f4b07c99f" },
+  { nom:"Yannick Carrasco", position:"LM", note:80, rarete:"bronze", img:"https://cdn3.futbin.com/content/fifa26/img/players/208418.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=e6eb693f39c4551b449d26014dc48785" },
+  { nom:"W. Zaïre-Emery", position:"CM", note:80, rarete:"bronze" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/270673.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=7b4c5c6e6e5ba205a2352c10dd4ba8bc" },
+  { nom:"Mendy", position:"LB", note:81, rarete:"bronze" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/228618.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=83c95e87ac40e7a657937ea4a534fd90" },
+  { nom:"Güler", position:"RM", note:81, rarete:"bronze" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/264309.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=a65ab9b7945dcc4ac2dd22407a549a2a" },
+  { nom:"Pope", position:"GK", note:81, rarete:"bronze" ,img: "https://cdn3.futbin.com/content/fifa26/img/players/203841.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=12057d2291a3f64df4c20d1feb1aac80" },
+
+
+
+  /* ============================ prime ============================ */
+  { nom:"Vinicius Jr.", position:"LW", note:93, rarete:"Prime", img:"https://cdn3.futbin.com/content/fifa24/img/players/p50570442.png?fm=png&ixlib=java-2.1.0&w=224&s=b967fa4f7d9179baf08de7844af41e74" },
+  { nom:"Kylian Mbappé", position:"ST", note:94, rarete:"Prime", img:"https://cdn3.futbin.com/content/fifa22/img/players/p151226691.png?fm=png&ixlib=java-2.1.0&w=172&s=0c8eaf6c65b0dfcb5a69a13babb11c28" },
+  /* ============================ DONNÉES DE BASE ============================ */
+  { nom:"Mohamed Salah", position:"RW", note:91, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/209331.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=3d34d3524d5b06729e0ef234efb3f7bf" },
+  { nom:"Thibaut Courtois", position:"GK", note:89, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/192119.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=72dcff45e9abc16c91c697dac148d51e" },
+  { nom:"Florian Wirtz", position:"CAM", note:89, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/256630.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=13e5258895c13ccd407af0f5a23489ac" },
+  { nom:"Vinícius Jr.", position:"LW", note:89, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/238794.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=94d0b9f156631874ab71d4188fad6eb0" },
+  { nom:"Federico Valverde", position:"CM", note:89, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/239053.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=151e382bedeea810e516217ee1ee5811" },
+  { nom:"Vitinha", position:"CM", note:89, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/255253.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=118e6f8a3215e7b060d8b1ebed0b5708" },
+  { nom:"Harry Kane", position:"ST", note:89, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/202126.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=52d9c3a825b081d84e3f3285d281d854" },
+  { nom:"Alisson", position:"GK", note:89, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/212831.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=2f42502ecb9386a156384ae3ac8ad0ae" },
+  { nom:"Lamine Yamal", position:"RM", note:89, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/277643.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=31f160080807862edeec76838bb33475" },
+  { nom:"Joshua Kimmich", position:"CDM", note:89, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/212622.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=6940275b895daeb677a843913971652b" },
+  { nom:"Achraf Hakimi", position:"RB", note:89, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/235212.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=f3c5f8eb0195a3fc5fe42f7e98afc0b6" },
+
+{ nom:"Khvicha Kvaratskhelia", position:"LW", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/247635.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=83e4a201be070649d359906f71428b0b" },
+{ nom:"Alessandro Bastoni", position:"CB", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/237383.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=c2add97036fb31c3699e3e755ecbd499" },
+{ nom:"Serhou Guirassy", position:"ST", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/215441.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=e30ec12eb6f3fe4596caf0adc3338128" },
+{ nom:"Frenkie de Jong", position:"CM", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/228702.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=f0cad4dda8fe554c1e7789f1ade64edb" },
+{ nom:"Moisés Caicedo", position:"CDM", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/256079.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=4d2761a215deda4a3a86264fe8a7bc89" },
+{ nom:"Declan Rice", position:"CDM", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/234378.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=b79ea64cc5a08be2c16fa99a608b6248" },
+{ nom:"Marcos Marquinhos", position:"CB", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/207865.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=a77c3a5f89fa6df350b019fb3d73ef65" },
+{ nom:"Yann Sommer", position:"GK", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/177683.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=a8b084faa61a09b84054fc7627a9657a" },
+{ nom:"Jules Koundé", position:"RB", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/241486.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=8449e4387e55a6f45ac7f10f8995dfb6" },
+{ nom:"Bruno Fernandes", position:"CAM", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/212198.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=76376aea32c21b755d570c2b109bd923" },
+{ nom:"William Saliba", position:"CB", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/243715.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=2b86a3b67670479a86bbce537598ae52" },
+{ nom:"Julián Alvarez", position:"ST", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/246191.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=0777ce0ab901cd4a7f948c1aa9fe8e25" },
+{ nom:"Jonathan Tah", position:"CB", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/213331.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=0ab85e53be1b3b483b3ceac22de39a48" },
+{ nom:"Alexis Mac Allister", position:"CM", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/239837.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=f44ec83cca2ee2d5add1cf42cf9b7148" },
+{ nom:"Mike Maignan", position:"GK", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/215698.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=031091f6cae17fa72e4262dd1d3bd176" },
+{ nom:"Martin Ødegaard", position:"CM", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/222665.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=5331f2723d300386aaad532ac7ba52ff" },
+{ nom:"David Raya", position:"GK", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/220901.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=4baffc3a7425c37979a0bdc994f37be4" },
+{ nom:"Viktor Gyökeres", position:"ST", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/241651.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=2414b973e60db4a45cf371cad76312a0" },
+{ nom:"Nicolò Barella", position:"CM", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/224232.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=74af2c27c4f3f21f3f015f99fd109551" },
+{ nom:"Victor Osimhen", position:"ST", note:87, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/232293.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=55ce64be56475af0164e479e98c3159e" },
+{ nom:"Nuno Mendes", position:"LB", note:86, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/252145.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=b50950dce83dc4203569040f31f8eb17" },
+{ nom:"Antonio Rüdiger", position:"CB", note:86, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/205452.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=12170b2a5711fe722f764829cda3573f" },
+{ nom:"Michael Olise", position:"RM", note:86, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/247827.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=9e3bbba5cc3e7b168864ff310b21bdb6" },
+{ nom:"Alexander-Arnold", position:"RB", note:86, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/231281.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=c53b4878d540b9f61d81a927a717725b" },
+{ nom:"Rúben Dias", position:"CB", note:86, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa26/img/players/239818.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=a9c6e3874e97cbd9e2bab11331871ba1" },
+{ nom:"Paulo Dybala", position:"CAM", note:86, rarete:"gold", img:"https://cdn3.futbin.com/content/fifa25/img/players/211110.png?fm=png&ixlib=java-2.1.0&verzion=2&w=162&s=0a086047852e12b10111682e007f8ec9" },
+
+{ nom:"Désiré Doué", position:"RW", note:85, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/271421.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=8a7c2684759657d7cbfbe6bf1360e6c4" },
+{ nom:"Ederson Santana", position:"GK", note:85, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/210257.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=02e931b98896bf7d2c2dd20f279f1aee" },
+{ nom:"Federico Dimarco", position:"LB", note:85, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/226268.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=8dded4ebe1f447e1ae10585c62cd91f7" },
+{ nom:"João Pedro Neves", position:"CM", note:85, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/272834.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=df4cf2264fd197ee99f8144b15d7937f" },
+{ nom:"Marcus Thuram", position:"ST", note:85, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/228093.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=0bb7dce43007e2e164168e54c4e40729" },
+{ nom:"David De Gea", position:"GK", note:85, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/193080.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=01805eb1d865de9b36257d9bc046cadb" },
+{ nom:"Fabián Ruiz", position:"CM", note:85, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/226271.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=1f501f1317e4133dcf926b550f184899" },
+{ nom:"Manuel Locatelli", position:"CDM", note:84, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/222077.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=b7a24da8149caa2657b767ce4f5c42fb" },
+{ nom:"Romelu Lukaku", position:"ST", note:84, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/192505.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=d016b4650f3568512c23eaf9a2587aa9" },
+{ nom:"Cody Gakpo", position:"LM", note:84, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/242516.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=4b6f3bf4d7563ee769bd2abfcc261db6" },
+{ nom:"Giorgi Mamardashvili", position:"GK", note:84, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/262621.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=694bb1447ad11dda0e646632dc64a81a" },
+{ nom:"Xavi Simons", position:"CAM", note:84, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/245367.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=5db4abf2328072b783cb0d94b25bc7dd" },
+{ nom:"James Maddison", position:"CM", note:84, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/220697.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=17ce73af13897f6c645e0e0168c23b82" },
+
+{ nom:"Hugo Ekitiké", position:"ST", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/257289.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=d18cb17ee20beabf7da5d1536c493c1f" },
+{ nom:"Dominik Szoboszlai", position:"CAM", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/236772.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=0db0b18e9996994c0882b057544dfc63" },
+{ nom:"Jeremie Frimpong", position:"RB", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/253149.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=4161986c3011b774f02c888fca6458c2" },
+{ nom:"Nikola Milenković", position:"CB", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/238095.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=ca7e9df5343e73c1501f3f6f5a4cdb79" },
+{ nom:"Benjamin White", position:"RB", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/231936.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=23aeb9c68a75a20ddd085bff82fe748b" },
+{ nom:"Nathan Aké", position:"CB", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/208920.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=c24ed6194ad73453e738fdcd9f233e94" },
+{ nom:"Piero Hincapié", position:"CB", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/256197.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=555ac4c1b667f135dc7ea60368f0339e" },
+{ nom:"Leandro Trossard", position:"LW", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/207421.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=6de04cca2b94a4711c3db6b8cad005b8" },
+{ nom:"Anthony Gordon", position:"LW", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/242964.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=2c69b3ae183ca98390712db6a53e29ff" },
+{ nom:"Dejan Kulusevski", position:"CM", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/247394.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=dd8a180edf5b90c1d041dd193a8ae411" },
+{ nom:"Kingsley Coman", position:"LM", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/213345.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=ce436eee0342c472a39a7f84ad5d96ad" },
+{ nom:"Sadio Mané", position:"LM", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/208722.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=bc618e045b9cbdff917122d9b7febcca" },
+
+{ nom:"Rayan Cherki", position:"CAM", note:82, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/251570.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=2ad4ce60f04a6d388951067c1ac89667" },
+{ nom:"Pedro Neto", position:"RW", note:81, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/238616.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=41287ca23743a81d8de20690efe0b4db" },
+{ nom:"Marc Cucurella", position:"LB", note:83, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/239231.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=510626033a1fcf24065c734bb6341914" },
+{ nom:"Ryan Gravenberch", position:"CM", note:84, rarete:"silver", img:"https://cdn3.futbin.com/content/fifa26/img/players/246104.png?fm=png&ixlib=java-2.1.0&verzion=1&w=162&s=da4c5cf8cf9662d4e72bc052d1c8cc05" },
+
+
+
+  /*TOTY*/
+  { nom:"Dembele", position:"ST", note:97, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100894739.png?fm=png&ixlib=java-2.1.0&verzion=5&w=252&s=7c45f7bc254b781b49886e3a58dd3afa"},
+  { nom:"Mbappe", position:"ST", note:96, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p117672259.png?fm=png&ixlib=java-2.1.0&verzion=4&w=252&s=ec0658713630e61b4465ccffeb2f1ab9"},
+  { nom:"Haaland", position:"ST", note:96, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100902381.png?fm=png&ixlib=java-2.1.0&verzion=4&w=252&s=ae6e0c5f9b0a759e3fd3fe9476cc2fad"},
+  { nom:"Pedri", position:"CM", note:95, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67360718.png?fm=png&ixlib=java-2.1.0&verzion=3&w=252&s=138c6a03af2fead7112210ae12ccfcf2"},
+  { nom:"Vitinha", position:"CM", note:95, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100918549.png?fm=png&ixlib=java-2.1.0&verzion=4&w=252&s=895906a49bc83d5cb29159b62ddbdf62"},
+  { nom:"Van dijk", position:"CB", note:95, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67312240.png?fm=png&ixlib=java-2.1.0&verzion=4&w=252&s=8f116688097454815f6a61a468eadf0c"},
+  { nom:"Donnarumma", position:"GK", note:95, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84116701.png?fm=png&ixlib=java-2.1.0&verzion=4&w=252&s=f41d952a09ec56867ad009e20c6cd87b"},
+  { nom:"Raphinha", position:"LM", note:95, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84119499.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=07745fa24b81ed793b89470efc28fc1e"},
+  { nom:"Rice", position:"CDM", note:95, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100897674.png?fm=png&ixlib=java-2.1.0&verzion=4&w=252&s=f8f1b41dc3554b72fd20028e079ea3a7"},
+  { nom:"Kounde", position:"RB", note:94, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67350350.png?fm=png&ixlib=java-2.1.0&verzion=3&w=252&s=b0c3d9103be17d0d12285a9bd0f91822"},
+  { nom:"Saliba", position:"CB", note:94, rarete:"TOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67352579.png?fm=png&ixlib=java-2.1.0&verzion=3&w=252&s=ac932fc9d0b1b476b82ccd1ce2593d99"},
+  /*Honourable Mention TOTY*/
+  { nom:"Harry Kane", position:"ST", note:92, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p151197070.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=ba96543535226e7e90df3d75df32b57d"},
+  { nom:"Lamine Yamal", position:"RM", note:92, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100940939.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=1ea64addc523d1a31992fa4bd1727a89"},
+  { nom:"Mohamed Salah", position:"RM", note:92, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84095411.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=ef332463dbc76bd08413cf0fc042efef"},
+  { nom:"Lautaro Martinez", position:"ST", note:91, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100894774.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=def3bf20dde141062f81ded9629c8450"},
+  { nom:"Michael Olise", position:"RM", note:90, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p117688339.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=f404b75b64001394fae55505c3d306ce"},
+  { nom:"Scott Mctominay", position:"CM", note:90, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84123318.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=91e84a68cd8c2f916c735c717eb1957a"},
+  { nom:"Gabriel", position:"CB", note:90, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67341444.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=91452d42a9d8a3fafc4c0022d2f35391"},
+  { nom:"Willian Pacho", position:"CB", note:90, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67365060.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=b7447a82d39fed0b32230eeb3c643c89"},
+  { nom:"Lionel Messi", position:"ST", note:90, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p134375751.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=b6e4a3ee9b7bc76ee1564aa9024f6898"},
+  { nom:"Cristiano Ronaldo", position:"ST", note:90, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p117461313.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=88b4572c07feaadf23ea58361b531e67"},
+  { nom:"Kane", position:"ST", note:92, rarete:"HonourableMentionTOTY", img:"https://cdn3.futbin.com/content/fifa26/img/players/p151197070.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=ba96543535226e7e90df3d75df32b57d"},
+  /* Ligue 1 */
+  { nom:"Greenwood", position:"RM", note:88, rarete:"Ligue1", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67355011.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=fd6209cb9191363c1626f490cc144357" },
+  { nom:"Endrick", position:"ST", note:87, rarete:"Ligue1", img:"https://cdn3.futbin.com/content/fifa26/img/players/p117713017.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=0846c8278369395b085f7cd83f18fc67" },
+  { nom:"Thauvin", position:"CAM", note:86, rarete:"Ligue1", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67313834.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=25d42f24c251cef751b3402d722693a7" },
+  { nom:"Thauvin", position:"CAM", note:87, rarete:"Ligue1", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100868266.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=981caf6adf1fa734dc810fb0976ec498" },
+  { nom:"", position:"", note:90, rarete:"Ligue1", img:"" },
+  /* La Liga */
+  { nom:"Mbappé", position:"ST", note:92, rarete:"Laliga", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67340611.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=a5526f3f4c254d53d0e128b433b7d878" },
+  { nom:"Mbappé", position:"ST", note:91, rarete:"Laliga", img:"https://cdn3.futbin.com/content/fifa26/img/players/p50563395.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=f11738cc868918a41d864bb2d00d98ba" },
+  { nom:"Lamine Yamal", position:"RW", note:91, rarete:"Laliga", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84163723.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=b0cebe77cbdb6fa173938a032540f76e" },
+  { nom:"Lamine Yamal", position:"RM", note:90, rarete:"Laliga", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67386507.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=fb3e56e8808c5c728a7213c2ce36c33e" },
+  { nom:"Mikautadze", position:"ST", note:87, rarete:"Laliga", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67363415.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=f7730d527a8243f5f6d10eb707a0e85b" },
+  /* Premier league */
+  { nom:"Haaland", position:"ST", note:91, rarete:"PL", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67347949.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=80f73c886f7b3cdc94f2fb87eb815cd5" },
+
+  /* Futbirthday */
+  { nom:"Cristiano Ronaldo", position:"ST", note:92, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p134238529.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=fe8eade5d5dd27eb5f8570baa768e670" },
+  { nom:"Lamine Yamal", position:"RW", note:92, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p117718155.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=c8b25d0593cc1441ac640d4127962c9e" },
+  { nom:"Saint-Maximin", position:"RW", note:92, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67325252.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=6509a494d4a0ae7895fb9ab4e5e7be83" },
+  { nom:"Pogba", position:"CM", note:92, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100859160.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=9e890e5202608cd36df31ca0e26e8ef8" },
+  { nom:"Pedri", position:"CM", note:92, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84137934.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=16aa07db55583e3a4235e8a6ec61279f" },
+  { nom:"Doku", position:"LW", note:91, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84132500.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=3de0105f0b69072c32f38843936b47f7" },
+  { nom:"Díaz", position:"LM", note:91, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p134458812.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=935f097b30fd99e139e429035766732f" },
+  { nom:"Yıldız", position:"CAM", note:91, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100941250.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=95c7991753d5f7333030da35595e36b4" },
+  { nom:"Valverde", position:"CM", note:91, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100902349.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=b11ebfa855be3d11278d6bc60519e5ff" },
+  { nom:"Bastoni", position:"CB", note:91, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p50569031.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=bada3310b598c40e7fac05f49a6e1f5d" },
+  { nom:"Dybala", position:"CAM", note:91, rarete:"FutBirthday", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84097190.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=08a82400c77bbd6f1d26ad202f7a2177" },
+
+
+  /* Star Performer*/
+  { nom:"Mbappé", position:"ST", note:92, rarete:"StarPerformer", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100895043.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=1e1fb00e644c0685df61f6b051c269df" },
+  { nom:"Kane", position:"ST", note:92, rarete:"StarPerformer", img:"https://cdn3.futbin.com/content/fifa26/img/players/p184751502.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=6f5a013ea41904ec4b4d0fb7205bc583" },
+  { nom:"Doué", position:"ST", note:91, rarete:"StarPerformer", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100934717.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=76e1f0c41213628a875dd9e07d798ef5" },
+  { nom:"Kvaratskhelia", position:"LW", note:91, rarete:"StarPerformer", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84133715.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=479c6ccb8cedb994e3b662665c77630f" },
+  { nom:"Valverde", position:"RM", note:91, rarete:"StarPerformer", img:"https://cdn3.futbin.com/content/fifa26/img/players/p134456781.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=5c6d4ce13bfc3d1c8eeeb88dd9d51cae" },
+  { nom:"Raphinha", position:"LW", note:91, rarete:"StarPerformer", img:"https://cdn3.futbin.com/content/fifa26/img/players/p117673931.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=e8ad63b47a14a0b0c72458dc88432b02" },
+  { nom:" Valverde", position:"RM", note:90, rarete:"StarPerformer", img:"https://cdn3.futbin.com/content/fifa26/img/players/p117679565.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=05437488956b1405da056abadf3c7ca9" },
+
+  /* Champions League */
+  { nom:"Haaland", position:"ST", note:93, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84125165.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=7f71fde17009b7f77d2cacad5d1b00c5" },
+  { nom:"Lamine Yamal", position:"RW", note:90, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p50609291.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=24e0c94793c6f29f0fe5ba247eae22e8"},
+  { nom:"Saliba", position:"CB", note:91, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p50575363.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=5127c99173d07d712c55f6daba0cb7c3" },
+  { nom:"Eder Militao", position:"CB", note:90, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67348994.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=80a36eca71f0c93c60247c4be5fb8aae" },
+  { nom:"Cody Gakpo", position:"LM", note:89, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67351380.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=e4f176eb6a9cf98b694fec16b307a16c" },
+  { nom:"Aleksandar Pavlović", position:"CDM", note:89, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p50606946.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=fede3376910033105bbd5bcb090e4569" },
+  { nom:"Anthony Gordon", position:"LW", note:88, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p50574612.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=ccd8f2269a7f20c6017f674f0976cb58" },
+  { nom:"Mbappé", position:"ST", note:93, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p134449475.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=14c02925bedabaf59d52a1a4902f1e35" },
+  { nom:"Salah", position:"RM", note:93, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100872627.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=f35bf9e0ce762e37e40ed75df9fe275f" },
+  { nom:"Tchouaméni", position:"CDM", note:92, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84127717.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=1c2aac23cc8392e600de19cfa34f2a3b" },
+  { nom:"Musiala", position:"CAM", note:92, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67365654.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=4f9fbabfc9270f10fde5e0f3bd83a426" },
+  { nom:"Doué", position:"RW", note:92, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p117711933.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=1c793cfbe990b6134dd51bd1076dc0c9" },
+  { nom:"Rashford", position:"LM", note:92, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100894973.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=5d874370e25ed942c32ddb091f0d93ae" },
+  { nom:"Mac Allister", position:"CM", note:91, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67348701.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=cec6e679b83883fe2cd25e1bbb9812f5" },
+  { nom:"Eze", position:"CAM", note:91, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100899090.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=d5fdeca7f9e66ed8ab9bebcd55156791" },
+  { nom:"Sørloth", position:"ST", note:91, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100879845.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=6c63c3ef5aaded28579f3102cbaae74f" },
+  { nom:"Hincapié", position:"LB", note:91, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67365061.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=ce0a0fc0b3fecd6e9e65e5afe37925fc" },
+  { nom:"Laimer", position:"RB", note:90, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67334239.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=72a06e91347ae166a7f76b4d1ea20b27" },
+  { nom:"Molina", position:"RB", note:90, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p67341948.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=ccac07277bcb807fe9b2be76e934a39a" },
+  { nom:"Araújo", position:"LM", note:89, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p50586465.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=1e29cdae84859ef27745a35d5c046d3a" },
+  { nom:"Hjulmand", position:"CDM", note:88, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p50576317.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=e95314180c51c6b5a8398a40a15c0897" },
+  { nom:"Lucas Beraldo", position:"CB", note:88, rarete:"champions", img:"https://cdn3.futbin.com/content/fifa26/img/players/p50611357.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=a487415dca54bacb97152ab3c3e3daf4" },
+  { nom:"", position:"", note:90, rarete:"champions", img:"" },
+
+  //UEL Primetime
+  { nom: "Ian Maatsen", position: "LB", note: 88, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50580113.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=0bad3e8e79d6d3ce07ab7baaf98a5859" },
+  { nom: "Manu Koné", position: "CM", note: 88, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50582371.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=a0ec07a03aedc65ab5dd84b079c85e65" },
+  { nom: "Callum McGregor", position: "CDM", note: 87, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50542741.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=e5e6904886dfb80d15fc55dc4325a547" },
+  { nom: "Rodrigo Mora de Carvalho", position: "CAM", note: 87, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50404645.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=3bd0ddd444295b24bf02df6905587905" },
+  { nom: "Igor Jesus", position: "ST", note: 87, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50411050.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=595188075389dfe0ee46a20ebdf3db61" },
+  { nom: "Anass Zaroury", position: "LW", note: 86, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50592491.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=92afc31cab49d077d26410021ca0bed0" },
+  { nom: "Anis Hadj-Moussa", position: "RW", note: 86, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50402374.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=3dc69e5528e1d14d6a45345885576c3b" },
+  { nom: "Cédric Bakambu", position: "ST", note: 86, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50530599.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=49ed1a555833946c57ccf92f5ab313db" },
+  { nom: "Ruben Kluivert", position: "RB", note: 86, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50593750.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=f3d44f5509efedd61232146c5d2c6da2" },
+  { nom: "Rodrigo Zalazar", position: "CAM", note: 86, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50583025.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=9b6c592a9936c8336b9f7df644933028" },
+  { nom: "Mads Bech Sørensen", position: "CB", note: 86, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50566120.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=8f864c95a3041cd7da7350e448aa5fed" },
+  { nom: "Miguel Rodríguez Vidal", position: "RW", note: 85, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50590378.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=6ea2f70b19ef64d0f0f4dee7cb396121" },
+  { nom: "Archie Brown", position: "LB", note: 85, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50594616.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=a85d7a78c773b0a93400557f655b0842" },
+  { nom: "Max Aarons", position: "RB", note: 85, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50571708.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=f9b8cfc9fe2135027d3611db54dc2d43" },
+  { nom: "Hamza Igamane", position: "ST", note: 84, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p67182313.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=34d5c81a73c9c2cf6bace5e3f1a2141e" },
+  { nom: "Victor Edvardsen", position: "ST", note: 84, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50591569.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=7fec40661fc6b293a9ec3cadd92d6f86" },
+  { nom: "Jaouen Hadjam", position: "LB", note: 84, rarete: "uel_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50589878.png?fm=png&ixlib=java-2.1.0&verzion=2&w=252&s=efa7a57b230c9c97f72d215e673e98f8" },
+
+ //UECL Primetime
+  { nom: "Lukáš Haraslín", position: "LW", note: 88, rarete: "uecl_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50559210.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=771f224bea93851ded12c95efd9050ca" },
+  { nom: "Benedict Hollerbach", position: "ST", note: 87, rarete: "uecl_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50590363.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=1484ffd4ffa052fe428bec3082676638" },
+  { nom: "Unai López", position: "CM", note: 87, rarete: "uecl_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50554038.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=de2b9eafc8ce44b26fb59550501e0382" },
+  { nom: "Mikael Ishak", position: "ST", note: 87, rarete: "uecl_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50538274.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=6aa648c0000b609a79832d49a7c1577a" },
+  { nom: "Yeremy Pino", position: "RM", note: 87, rarete: "uecl_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p67368241.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=9aebbdb5c9ff5e10ed21f1d940c2635d" },
+  { nom: "Cher Ndour", position: "CM", note: 86, rarete: "uecl_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50608330.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=430829ba9e842493765990b0ff8f648a" },
+  { nom: "Leighton Clarkson", position: "CAM", note: 84, rarete: "uecl_primetime", img: "https://cdn3.futbin.com/content/fifa26/img/players/p50583782.png?fm=png&ixlib=java-2.1.0&verzion=1&w=485&s=971c78d41782889c75bb5b2d560d98d4" },
+
+ //Answer the call
+  { nom:"Bellingham", position:"CAM", note:93, rarete:"Answerthecall", img:"https://cdn3.futbin.com/content/fifa26/img/players/p84138451.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=d16667477d0e120366aeb6f977a6cdda" },
+  { nom:"Alvarez", position:"ST", note:93, rarete:"Answerthecall", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100909487.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=82b6cb1152695fe5a42720b58395c573" },
+  { nom:"João Neves", position:"CM", note:92, rarete:"Answerthecall", img:"https://cdn3.futbin.com/content/fifa26/img/players/p117713346.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=5edfc7a1f243cea508d0d41b123cfce2" },
+  { nom:"Nico Williams", position:"LW", note:92, rarete:"Answerthecall", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100919812.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=71323ae2574cebc0782c4810d2367c21" },
+  { nom:"Kanté", position:"CDM", note:92, rarete:"Answerthecall", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100879210.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=7f66e1a7028e6062b914738b3824ce36" },
+  { nom:"Gravenberch", position:"CDM", note:92, rarete:"Answerthecall", img:"https://cdn3.futbin.com/content/fifa26/img/players/p100909400.png?fm=png&ixlib=java-2.1.0&verzion=1&w=252&s=5309e9aca82c67da318bccd183130c1c" },
+
+
+];
+
+function cleJoueur(j){return`${j.nom}__${j.rarete}__${j.img}__${j.note}`;}
+
+const prixMarche={bronze:50,silver:150,gold:950,legend:1500,mythic:2500,Prime:1800,champions:2500,TOTY:3500,HonourableMentionTOTY:2000,uel_primetime:1500,uecl_primetime:1250,Ligue1:1150,Laliga:1150,PL:1150,Futbirthday:1800,StarPerformer:1800,Answerthecall:1800};
+
+// ==================== RÉALISATIONS ====================
+const realisationsBase=[
+  {id:'v1',nom:'Premiers pas',desc:'Gagner 1 match',type:'victoires',cible:1,emoji:''},
+  {id:'v2',nom:'En forme',desc:'Gagner 10 matchs',type:'victoires',cible:10,emoji:''},
+  {id:'v3',nom:'Guerrier',desc:'Gagner 50 matchs',type:'victoires',cible:50,emoji:''},
+  {id:'v4',nom:'Légende vivante',desc:'Gagner 100 matchs',type:'victoires',cible:100,emoji:''},
+  {id:'v5',nom:'Immortel',desc:'Gagner 250 matchs',type:'victoires',cible:250,emoji:''},
+  {id:'m1',nom:'Débutant',desc:'Jouer 5 matchs',type:'matchs',cible:5,emoji:''},
+  {id:'m2',nom:'Habitué',desc:'Jouer 25 matchs',type:'matchs',cible:25,emoji:''},
+  {id:'m3',nom:'Vétéran',desc:'Jouer 100 matchs',type:'matchs',cible:100,emoji:''},
+  {id:'b1',nom:'Buteur',desc:'Marquer 10 buts (total équipe)',type:'buts',cible:10,emoji:''},
+  {id:'b2',nom:'Sniper',desc:'Marquer 50 buts',type:'buts',cible:50,emoji:''},
+  {id:'b3',nom:'Machine à buts',desc:'Marquer 200 buts',type:'buts',cible:200,emoji:''},
+  {id:'c1',nom:'Recrue',desc:'Avoir 5 joueurs',type:'equipe',cible:5,emoji:''},
+  {id:'c2',nom:'Noyau dur',desc:'Avoir 15 joueurs',type:'equipe',cible:15,emoji:''},
+  {id:'c3',nom:'Grande équipe',desc:'Avoir 30 joueurs',type:'equipe',cible:30,emoji:''},
+  {id:'c4',nom:'Enorme Équipe',desc:'Avoir 50 joueurs',type:'equipe',cible:50,emoji:''},
+  {id:'c5',nom:'Armada',desc:'Avoir 100 joueurs',type:'equipe',cible:100,emoji:''},
+  {id:'c6',nom:'Escouade Massive',desc:'Avoir 150 joueurs',type:'equipe',cible:150,emoji:''},
+  {id:'c7',nom:'Effectif XXL',desc:'Avoir 200 joueurs',type:'equipe',cible:200,emoji:''},
+  {id:'r1',nom:'Économe',desc:'Avoir 2 000 coins',type:'coins',cible:2000,emoji:''},
+  {id:'r2',nom:'Investisseur',desc:'Avoir 5 000 coins',type:'coins',cible:5000,emoji:''},
+  {id:'r3',nom:'Millionnaire',desc:'Avoir 10 000 coins',type:'coins',cible:10000,emoji:''},
+  {id:'r4',nom:'Magnat',desc:'Avoir 25 000 coins',type:'coins',cible:25000,emoji:''},
+  {id:'d1',nom:'Montée !',desc:'Atteindre la Division 9',type:'division',cible:9,emoji:'⬆'},
+  {id:'d2',nom:'Élite',desc:'Atteindre la Division 5',type:'division',cible:5,emoji:''},
+  {id:'d3',nom:'Champion absolu',desc:'Atteindre la Division 1',type:'division',cible:1,emoji:''},
+  {id:'p1',nom:'Premier pack',desc:'Ouvrir 1 pack',type:'ouverture',cible:1,emoji:''},
+  {id:'p2',nom:'Collectionneur',desc:'Ouvrir 10 packs',type:'ouverture',cible:10,emoji:''},
+  {id:'p3',nom:'Addict',desc:'Ouvrir 50 packs',type:'ouverture',cible:50,emoji:''},
+];
+
+// ==================== PASSE ====================
+let saison={xp:0,niveau:1,xpNext:100,max:50};
+const recompensesPasse=Array.from({length:50},(_,i)=>{
+  const l=i+1;
+  if(l<=5)return{type:'coins',valeur:100};
+  if(l===10)return{type:'pack',valeur:'premium'};
+  if(l===20)return{type:'special',valeur:'champions_player'};
+  if(l===30)return{type:'pack',valeur:'premium'};
+  if(l===40)return{type:'coins',valeur:2000};
+  if(l===50)return{type:'pack_legend_plus',valeur:5000};
+  return{type:'xp',valeur:50};
+});
+
+// ==================== DONNÉES ====================
+const dataDefaut={
+  coins:1000,xp:0,niveau:1,
+  equipe:[],stats:{matchs:0,victoires:0},
+  quetes:{ouverture:0,tournoi:0,vente:0},
+  historique:[],
+  championnat:{actif:false,matchsJoues:0,victoires:0},
+  tournoiElim:null,
+  realisations:[],
+  theme:'dark',
+  division:{numero:10,progression:0},
+  butsTotal:0
+};
+let data=JSON.parse(JSON.stringify(dataDefaut));
+let modeEchange={actif:false,selectionnes:[]};
+let marketState={cartes:[],derniereMaj:0,tempsRestant:300,intervalId:null};
+let encheresState={actif:false,joueurIdx:-1,prixActuel:0,prochainBot:0,log:[],timerFin:0,intervalId:null};
+
+// ==================== COMPTES ====================
+let compteActif=null;
+function getComptes(){try{return JSON.parse(localStorage.getItem('fcweb_comptes')||'{}');}catch(e){return{};}}
+function saveComptes(c){localStorage.setItem('fcweb_comptes',JSON.stringify(c));}
+
+function switchAuthTab(t){
+  document.getElementById('authLoginForm').style.display=t==='login'?'block':'none';
+  document.getElementById('authRegisterForm').style.display=t==='register'?'block':'none';
+  document.querySelectorAll('.auth-tab').forEach((el,i)=>el.classList.toggle('active',(t==='login'&&i===0)||(t==='register'&&i===1)));
+}
+
+function seConnecter(){
+  const user=document.getElementById('loginUser').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginError');
+  if(!user||!pass){err.textContent='Remplis tous les champs';return;}
+  const comptes=getComptes();
+  if(!comptes[user]){err.textContent='Compte introuvable';return;}
+  if(comptes[user].password!==btoa(pass)){err.textContent='Mot de passe incorrect';return;}
+  err.textContent='';
+  compteActif=user;
+  localStorage.setItem('fcweb_session',user);
+  chargerSauvegarde();
+  demarrerJeu();
+}
+
+function sInscrire(){
+  const user=document.getElementById('regUser').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const pass2=document.getElementById('regPass2').value;
+  const err=document.getElementById('registerError');
+  if(!user||!pass){err.textContent='Remplis tous les champs';return;}
+  if(user.length<3||user.length>16){err.textContent='Nom : 3 à 16 caractères';return;}
+  if(!/^[a-zA-Z0-9_]+$/.test(user)){err.textContent='Nom : lettres, chiffres, _ uniquement';return;}
+  if(pass.length<4){err.textContent='Mot de passe trop court (min 4)';return;}
+  if(pass!==pass2){err.textContent='Mots de passe différents';return;}
+  const comptes=getComptes();
+  if(comptes[user]){err.textContent='Ce nom est déjà pris';return;}
+  comptes[user]={password:btoa(pass),data:JSON.parse(JSON.stringify(dataDefaut)),saison:{xp:0,niveau:1,xpNext:100,max:50}};
+  saveComptes(comptes);
+  err.style.color='var(--green)';
+  err.textContent='✅ Compte créé ! Connexion...';
+  setTimeout(()=>{
+    document.getElementById('loginUser').value=user;
+    document.getElementById('loginPass').value=pass;
+    seConnecter();
+  },800);
+}
+
+function seDeconnecter(){
+  if(!confirm(`Déconnexion de ${compteActif} ?`))return;
+  sauvegarder();
+  compteActif=null;
+  localStorage.removeItem('fcweb_session');
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginError').textContent='';
+}
+
+function chargerSauvegarde(){
+  try{
+    const comptes=getComptes();
+    if(compteActif&&comptes[compteActif]){
+      const saved=comptes[compteActif].data;
+      if(saved)data=Object.assign(JSON.parse(JSON.stringify(dataDefaut)),saved);
+      if(comptes[compteActif].saison)saison=comptes[compteActif].saison;
+    }
+  }catch(e){console.warn(e);}
+}
+
+function sauvegarder(){
+  if(!compteActif)return;
+  try{
+    const comptes=getComptes();
+    if(!comptes[compteActif])return;
+    comptes[compteActif].data=data;
+    comptes[compteActif].saison=saison;
+    saveComptes(comptes);
+  }catch(e){console.warn(e);}
+}
+
+function resetSauvegarde(){
+  if(!confirm('Supprimer TOUTES les données de '+compteActif+' ?'))return;
+  const comptes=getComptes();
+  comptes[compteActif].data=JSON.parse(JSON.stringify(dataDefaut));
+  comptes[compteActif].saison={xp:0,niveau:1,xpNext:100,max:50};
+  saveComptes(comptes);
+  data=JSON.parse(JSON.stringify(dataDefaut));
+  saison={xp:0,niveau:1,xpNext:100,max:50};
+  majUI();showPopup('🗑️ Reset','Données effacées !');
+}
+
+function demarrerJeu(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  document.getElementById('userChip').textContent='👤 '+compteActif;
+  if(data.theme==='light'){document.body.className='light-mode';document.querySelector('.theme-toggle').textContent='☀️';}
+  majUI();majPasse();majDivisionDisplay();
+}
+
+// ==================== UI ====================
+function showSection(nom,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(nom).classList.add('active');
+  if(el)el.classList.add('active');
+  if(nom==='equipe')afficherEquipe();
+  if(nom==='marche')afficherMarche();
+  if(nom==='realisations')afficherRealisations();
+  if(nom==='passe')majPasse();
+  if(nom==='competition')majDivisionDisplay();
+  if(nom==='statsPage')afficherStats();
+}
+
+function toggleTheme(){
+  data.theme=data.theme==='dark'?'light':'dark';
+  document.body.className=data.theme==='light'?'light-mode':'';
+  document.querySelector('.theme-toggle').textContent=data.theme==='dark'?'🌙':'☀️';
+  sauvegarder();
+}
+
+function majUI(){
+  document.getElementById('coins').textContent=`💰 ${(data.coins||0).toLocaleString()}`;
+  document.getElementById('xp').textContent=`⭐ Niv.${data.niveau||1}`;
+  document.getElementById('stats').textContent=`📊 ${data.stats.victoires}V/${data.stats.matchs}M`;
+  document.getElementById('divInfo').textContent=`🏟️ Div.${(data.division||{numero:10}).numero}`;
+  afficherQuetes();afficherHistorique();verifierRealisations();
+}
+
+function afficherQuetes(){
+  const q=data.quetes;
+  document.getElementById('quetes').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+    <span style="padding:5px 11px;background:${q.ouverture>=3?'var(--green)':'var(--bg3)'};border-radius:20px;font-size:.8rem">🎁 Packs ${Math.min(q.ouverture,3)}/3</span>
+    <span style="padding:5px 11px;background:${q.tournoi>=2?'var(--green)':'var(--bg3)'};border-radius:20px;font-size:.8rem">⚔️ Matchs ${Math.min(q.tournoi,2)}/2</span>
+    <span style="padding:5px 11px;background:${q.vente>=2?'var(--green)':'var(--bg3)'};border-radius:20px;font-size:.8rem">💰 Ventes ${Math.min(q.vente,2)}/2</span>
+  </div>`;
+}
+
+function afficherHistorique(){
+  const div=document.getElementById('historique');if(!div)return;
+  const hist=(data.historique||[]).slice(-5).reverse();
+  div.innerHTML=hist.length===0?'<p style="color:var(--txt2);font-size:.83rem">Aucun match joué</p>':
+    hist.map(h=>`<div class="match-result ${h.includes('Victoire')||h.includes('🏆')?'victoire':h.includes('Défaite')||h.includes('❌')?'defaite':h.includes('Nul')?'nul':''}">${h}</div>`).join('');
+}
+
+// ==================== CARTES ====================
+function bonusFormation(pos,form){
+  if(form==='433'&&['ST','LW','RW',].includes(pos))return 2;
+  if(form==='442'&&['CM','CAM','CDM','RM','LM'].includes(pos))return 2;
+  if(form==='532'&&['CB','LB','RB','GK'].includes(pos))return 2;
+  return 0;
+}
+
+function creerCarte(joueur,idx,mode='equipe'){
+  const form=document.getElementById('formation')?.value||'433';
+  const bonus=mode==='equipe'?bonusFormation(joueur.position,form):0;
+  const estSel=modeEchange.actif&&modeEchange.selectionnes.includes(idx);
+  const c=document.createElement('div');
+  c.className=`card ${joueur.rarete}${estSel?' selected':''}`;
+  let actions='';
+  if(mode==='equipe'&&!modeEchange.actif)
+    actions=`<div class="actions"><button class="small-btn" onclick="event.stopPropagation();vendreJoueur(${idx})">💰</button><button class="small-btn" onclick="event.stopPropagation();lancerEnchere(${idx})" style="background:var(--blue)">📈</button></div>`;
+  if(mode==='marche_achat'){
+    const prix=prixMarche[joueur.rarete]||200;
+    const nomEsc=joueur.nom.replace(/'/g,"\\'");
+    actions=`<div class="actions"><button class="small-btn" onclick="acheterJoueurMarche('${nomEsc}','${joueur.rarete}',${joueur.note},${prix})">🛒 ${prix}</button></div>`;
+  }
+  c.onclick=()=>{
+    if(modeEchange.actif&&mode==='equipe')toggleSelectionEchange(idx);
+    else if(mode==='equipe')afficherPlayerDetail(joueur);
+  };
+  c.innerHTML=`${joueur.img?`<img src="${joueur.img}" alt="${joueur.nom}" onerror="this.style.display='none'">`:''}
+    <div class="rating">${joueur.note+bonus}</div>
+    <div class="position">${joueur.position}</div>
+    <div class="xp" style="display:none">XP:${joueur.xp||0}/50</div>
+    <div class="stats" style="display:none">⚽${joueur.buts||0} 🎯${joueur.passes||0}</div>
+    <div class="forme" style="display:none"></div>
+    <div class="player-name">${joueur.nom}</div>
+    ${actions}`;
+  return c;
+}
+
+function afficherEquipe(){
+  const div=document.getElementById('equipeList');div.innerHTML='';
+  if(data.equipe.length===0){div.innerHTML='<p style="color:var(--txt2);padding:20px">Aucun joueur — ouvre des packs !</p>';return;}
+  data.equipe.forEach((j,i)=>div.appendChild(creerCarte(j,i,'equipe')));
+  const moy=(data.equipe.reduce((s,j)=>s+j.note,0)/data.equipe.length).toFixed(1);
+  const el=document.createElement('div');
+  el.style.cssText='width:100%;text-align:center;font-weight:700;font-size:1rem;margin-top:10px;color:var(--acc)';
+  el.textContent=`⚽ Moyenne équipe : ${moy}`;
+  div.appendChild(el);
+}
+
+function afficherPlayerDetail(j){
+  const modal=document.getElementById('playerDetailModal');
+  const rl={bronze:'🟤 Bronze',silver:'⚪ Silver',gold:'🟡 Gold',legend:'🟣 Légende',mythic:'✨ Mythique',Prime:'💚 Prime',champions:'🔵 Champions',TOTY:'💎 TOTY',HonourableMentionTOTY:'🔷 HM TOTY'};
+  document.getElementById('playerDetailContent').innerHTML=`
+    <div style="text-align:center;margin-bottom:14px">
+      ${j.img?`<img src="${j.img}" style="height:110px;object-fit:contain;border-radius:10px" onerror="this.style.display='none'">`:''}
+      <h2 style="margin-top:8px">${j.nom}</h2>
+      <span style="background:var(--bg3);border-radius:20px;padding:3px 12px;font-size:.82rem">${rl[j.rarete]||j.rarete}</span>
+    </div>
+    <div class="player-detail-grid">
+      <div class="detail-item"><div class="val">${j.note}</div><div class="lbl">Note</div></div>
+      <div class="detail-item"><div class="val">${j.position}</div><div class="lbl">Position</div></div>
+      <div class="detail-item"><div class="val">${j.xp||0}/50</div><div class="lbl">XP</div></div>
+      <div class="detail-item"><div class="val">${j.matchs||0}</div><div class="lbl">Matchs</div></div>
+      <div class="detail-item"><div class="val">${j.buts||0}</div><div class="lbl">Buts</div></div>
+      <div class="detail-item"><div class="val">${j.passes||0}</div><div class="lbl">Passes</div></div>
+      <div class="detail-item"><div class="val">${j.forme||100}%</div><div class="lbl">Forme</div></div>
+    </div>`;
+  modal.style.display='flex';
+}
+function fermerPlayerDetail(){document.getElementById('playerDetailModal').style.display='none';}
+
+// ==================== JOUEURS ====================
+function ajouterJoueur(joueur){
+  const cle=cleJoueur(joueur);
+  const existe=data.equipe.some(j=>cleJoueur(j)===cle);
+  if(existe){data.coins+=100;showPopup('💰 Doublon !',`${joueur.nom} (${joueur.rarete}) déjà présent → +100 coins`);}
+  else{data.equipe.push({...joueur,xp:0,buts:0,passes:0,matchs:0,forme:100});}
+  sauvegarder();majUI();
+}
+
+function gagnerXP(joueur,montant){
+  joueur.xp=(joueur.xp||0)+montant;
+  if(joueur.xp>=50){joueur.note++;joueur.xp=0;}
+}
+
+// ==================== VENTE ====================
+const rareteLabel={
+  bronze:'🟤 Bronze',silver:'⚪ Silver',gold:'🟡 Gold',legend:'🟣 Légende',
+  Prime:'💚 Prime',mythic:'✨ Mythique',champions:'🔵 Champions League',
+  TOTY:'💎 TOTY',HonourableMentionTOTY:'🔷 HM TOTY',
+  uel_primetime:'🔶 UEL Primetime',uecl_primetime:'🟢 UECL Primetime',
+  Ligue1:'🔵 Ligue 1',Laliga:'🔴 La Liga',PL:'🩵 Premier League',
+  FutBirthday:'🎂 FUT Birthday',StarPerformer:'⭐ Star Performer',Answerthecall:'Answer The Call'
+};
+
+let sellCurrentIdx=-1;
+let sellSelectedPrix=0;
+
+function vendreJoueur(idx){
+  const j=data.equipe[idx];
+  sellCurrentIdx=idx;
+  const valeur=prixMarche[j.rarete]||200;
+  const prix25=Math.floor(valeur*.25);
+  const prix50=Math.floor(valeur*.50);
+  const prix75=Math.floor(valeur*.75);
+  document.getElementById('scPreview').className=`sell-card-preview ${j.rarete}`;
+  document.getElementById('scImg').src=j.img||'';
+  document.getElementById('scImg').style.display=j.img?'block':'none';
+  document.getElementById('scRating').textContent=j.note;
+  document.getElementById('scPos').textContent=j.position;
+  document.getElementById('scName').textContent=j.nom;
+  document.getElementById('sellPlayerName').textContent=j.nom;
+  document.getElementById('sellRarity').textContent=rareteLabel[j.rarete]||j.rarete;
+  document.getElementById('ssMatchs').textContent=j.matchs||0;
+  document.getElementById('ssButs').textContent=j.buts||0;
+  document.getElementById('ssPasses').textContent=j.passes||0;
+  const tilesData=[
+    {label:'Rapide',amount:prix25,pct:'25% marché'},
+    {label:'Normal',amount:prix50,pct:'50% marché',badge:'Recommandé'},
+    {label:'Ambitieux',amount:prix75,pct:'75% marché'},
+  ];
+  document.getElementById('sellPrices').innerHTML=tilesData.map((t,i)=>`
+    <div class="price-tile${i===1?' selected':''}" onclick="sellSelectTile(this,${t.amount})">
+      ${t.badge?`<div class="pt-badge">${t.badge}</div>`:''}
+      <div class="pt-label">${t.label}</div>
+      <div class="pt-amount">${t.amount.toLocaleString()}</div>
+      <div class="pt-pct">${t.pct}</div>
+    </div>`).join('');
+  sellSelectedPrix=prix50;
+  document.getElementById('sellFinalPrice').textContent=prix50.toLocaleString();
+  const ci=document.getElementById('sellCustomInput');
+  ci.value='';
+  ci.oninput=function(){
+    const v=parseInt(this.value);
+    if(!isNaN(v)&&v>0){
+      if(v>valeur){this.value=valeur;sellSelectedPrix=valeur;document.getElementById('sellFinalPrice').textContent=valeur.toLocaleString();this.style.borderColor='var(--red)';}
+      else{this.style.borderColor='var(--acc)';sellSelectedPrix=v;document.getElementById('sellFinalPrice').textContent=v.toLocaleString();}
+      document.querySelectorAll('.price-tile').forEach(t=>t.classList.remove('selected'));
+    }
+  };
+  const modal=document.getElementById('sellModal');
+  modal.style.display='flex';
+  modal.offsetHeight;
+  modal.classList.add('open');
+}
+
+function sellSelectTile(el,prix){
+  document.querySelectorAll('.price-tile').forEach(t=>t.classList.remove('selected'));
+  el.classList.add('selected');
+  sellSelectedPrix=prix;
+  document.getElementById('sellFinalPrice').textContent=prix.toLocaleString();
+  document.getElementById('sellCustomInput').value='';
+}
+
+function fermerVente(){
+  const modal=document.getElementById('sellModal');
+  modal.classList.remove('open');
+  setTimeout(()=>{modal.style.display='none';},420);
+}
+
+function confirmerVente(){
+  if(sellCurrentIdx<0)return;
+  const j=data.equipe[sellCurrentIdx];
+  data.coins+=sellSelectedPrix;
+  data.equipe.splice(sellCurrentIdx,1);
+  data.quetes.vente++;
+  sellCurrentIdx=-1;
+  fermerVente();
+  const t=document.getElementById('sellToast');
+  document.getElementById('toastMsg').textContent=`${j.nom} vendu pour ${sellSelectedPrix.toLocaleString()} coins !`;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+  sauvegarder();majUI();afficherEquipe();
+}
+
+document.getElementById('sellModal').addEventListener('click',function(e){if(e.target===this)fermerVente();});
+
+// ==================== ÉCHANGE ====================
+function demarrerEchange(){
+  if(data.equipe.length<3){alert('Il faut 3 joueurs minimum !');return;}
+  modeEchange={actif:true,selectionnes:[]};
+  document.getElementById('annulerBtn').style.display='inline-block';
+  document.getElementById('echangeInfo').style.display='block';
+  afficherEquipe();
+}
+function annulerEchange(){
+  modeEchange={actif:false,selectionnes:[]};
+  document.getElementById('annulerBtn').style.display='none';
+  document.getElementById('echangeInfo').style.display='none';
+  afficherEquipe();
+}
+function toggleSelectionEchange(idx){
+  const pos=modeEchange.selectionnes.indexOf(idx);
+  if(pos>-1)modeEchange.selectionnes.splice(pos,1);
+  else{if(modeEchange.selectionnes.length>=3){alert('3 joueurs max !');return;}modeEchange.selectionnes.push(idx);}
+  document.getElementById('echangeCount').textContent=modeEchange.selectionnes.length;
+  afficherEquipe();
+  if(modeEchange.selectionnes.length===3)confirmerEchange();
+}
+function confirmerEchange(){
+  if(!confirm('Échanger ces 3 joueurs ?')){annulerEchange();return;}
+  const raretes=['bronze','silver','gold','legend','Prime','mythic','champions','HonourableMentionTOTY','TOTY','uel_primetime','uecl_primetime','Ligue1','Laliga','PL','Futbirthday','StarPerformer','Answerthecall'];
+  const sel=modeEchange.selectionnes.map(i=>data.equipe[i]);
+  const rMax=Math.max(...sel.map(j=>raretes.indexOf(j.rarete)));
+  const nR=raretes[Math.min(rMax+1,raretes.length-1)];
+  const pool=joueursBase.filter(j=>j.rarete===nR&&!data.equipe.some(e=>cleJoueur(e)===cleJoueur(j)));
+  if(pool.length===0){showPopup('❌ Impossible','Aucun joueur disponible pour cet échange');annulerEchange();return;}
+  const nouveau=pool[Math.floor(Math.random()*pool.length)];
+  modeEchange.selectionnes.sort((a,b)=>b-a).forEach(i=>data.equipe.splice(i,1));
+  ajouterJoueur(nouveau);
+  showPopup('🔄 Échange !',`Nouveau joueur : ${nouveau.nom} (${nR})`);
+  annulerEchange();
+}
+
+// ==================== PACKS ====================
+function acheterPack(type){
+  let prix=200,nb=3;
+  if(type==='premium'){prix=500;nb=5;}
+  if(type==='legende'){prix=1000;nb=7;}
+  if(data.coins<prix){showPopup('❌ Coins insuffisants',`Pack ${type} coûte ${prix} coins`);return;}
+  data.coins-=prix;data.quetes.ouverture++;majUI();sauvegarder();
+  const probsParType={
+    standard:{bronze:40,silver:30,gold:15,legend:6,Prime:4,mythic:2,champions:1.5,HonourableMentionTOTY:1,TOTY:0.5,uel_primetime:5,uecl_primetime:4,Ligue1:6,Laliga:6,PL:6,Futbirthday:4,StarPerformer:4,Answerthecall:4},
+    premium:{bronze:20,silver:30,gold:25,legend:10,Prime:7,mythic:4,champions:3,HonourableMentionTOTY:2,TOTY:1,uel_primetime:8,uecl_primetime:9,Ligue1:10,Laliga:10,PL:10,Futbirthday:8,StarPerformer:7,Answerthecall:7},
+    legende:{bronze:5,silver:15,gold:30,legend:20,Prime:12,mythic:8,champions:6,HonourableMentionTOTY:3,TOTY:1,uel_primetime:12,uecl_primetime:13,Ligue1:20,Laliga:20,PL:20,Futbirthday:16,StarPerformer:13,Answerthecall:13}
+  };
+  const p=probsParType[type]||probsParType.standard;
+  const keys=Object.keys(p);const total=keys.reduce((s,k)=>s+p[k],0);
+  const gains=[];
+  for(let i=0;i<nb;i++){
+    let r=Math.random()*total,rarete=keys[keys.length-1];
+    for(const k of keys){r-=p[k];if(r<=0){rarete=k;break;}}
+    const pool=joueursBase.filter(j=>j.rarete===rarete);
+    if(pool.length>0){const j=pool[Math.floor(Math.random()*pool.length)];ajouterJoueur(j);gains.push(j);}
+  }
+  afficherPackAnimation(gains,type,p);
+}
+
+function afficherPackAnimation(gains,type,probs){
+  const anim=document.getElementById('packAnim');
+  const probEl=document.getElementById('packProbas');
+  const cards=document.getElementById('packCards');
+  cards.innerHTML='';
+  const lbl={bronze:'🟤',silver:'⚪',gold:'🟡',legend:'🟣',Prime:'💚',mythic:'✨',champions:'🔵',HonourableMentionTOTY:'🔷',TOTY:'💎'};
+  probEl.innerHTML=Object.entries(probs).map(([r,v])=>`<span style="background:rgba(255,255,255,.08);border-radius:6px;padding:2px 7px;font-size:9px;white-space:nowrap">${lbl[r]||''} ${r} ${v}%</span>`).join('');
+  anim.style.display='flex';
+  gains.forEach((j,idx)=>{
+    setTimeout(()=>{
+      const c=creerCarte(j,-1,'pack');
+      c.className=`card pack-card ${j.rarete}`;c.onclick=null;
+      cards.appendChild(c);
+    },idx*380);
+  });
+}
+function fermerPack(){
+  document.getElementById('packProbas').innerHTML='';
+  document.getElementById('packCards').innerHTML='';
+  document.getElementById('packAnim').style.display='none';
+  afficherEquipe();
+}
+
+// ==================== MATCHS ====================
+function genererScore(note){
+  const base=Math.max(0,Math.floor((note-60)/10));
+  return Math.max(0,Math.min(6,base+Math.floor(Math.random()*3)-1));
+}
+
+function distribuerButs(equipe,total){
+  const att=equipe.filter(j=>['ST','LW','RW','RM','LM'].includes(j.position));
+  const src=att.length>0?att:equipe;
+  let rest=total;
+  equipe.forEach(j=>{
+    if(src.includes(j)&&rest>0){const g=Math.min(rest,Math.floor(Math.random()*3));j.buts=(j.buts||0)+g;rest-=g;}
+    j.passes=(j.passes||0)+Math.floor(Math.random()*2);
+  });
+  data.butsTotal=(data.butsTotal||0)+total;
+}
+
+function postMatch(scoreJ,victoire,nul){
+  distribuerButs(data.equipe,scoreJ);
+  data.equipe.forEach(j=>{
+    gagnerXP(j,victoire?10:nul?6:4);
+    j.matchs=(j.matchs||0)+1;
+    j.forme=victoire?Math.min(100,(j.forme||100)+5):Math.max(10,(j.forme||100)-5);
+  });
+  if(scoreJ>0)gagnerXPSaison(scoreJ*5);
+  majDivision(victoire);sauvegarder();majUI();afficherEquipe();
+}
+
+function lancerTournoi(){
+  if(data.equipe.length===0){alert('Pas de joueurs !');return;}
+  data.stats.matchs++;data.quetes.tournoi++;
+  const note=data.equipe.reduce((s,j)=>s+j.note*(j.forme||100)/100,0)/data.equipe.length;
+  const sJ=genererScore(note);const sIA=genererScore(72+Math.floor(Math.random()*18));
+  const v=sJ>sIA,n=sJ===sIA;
+  if(v){data.stats.victoires++;data.coins+=300;data.historique.push(`🏆 Victoire ${sJ}-${sIA} +300`);}
+  else if(n){data.coins+=100;data.historique.push(`🤝 Nul ${sJ}-${sIA} +100`);}
+  else{data.coins+=50;data.historique.push(`❌ Défaite ${sJ}-${sIA} +50`);}
+  showPopup(v?'🏆 Victoire !':n?'🤝 Nul !':'❌ Défaite',`${sJ} - ${sIA} · ${v?'+300 coins':n?'+100 coins':'+50 coins'}`);
+  postMatch(sJ,v,n);
+}
+
+function lancerChampionnat(){
+  if(data.equipe.length===0){alert('Pas de joueurs !');return;}
+  if(!data.championnat.actif){data.championnat={actif:true,matchsJoues:0,victoires:0};document.getElementById('champBtn').disabled=true;}
+  data.stats.matchs++;data.championnat.matchsJoues++;
+  const note=data.equipe.reduce((s,j)=>s+j.note*(j.forme||100)/100,0)/data.equipe.length;
+  const sJ=genererScore(note);const sIA=genererScore(72+Math.floor(Math.random()*18));
+  const v=sJ>sIA;
+  if(v){data.stats.victoires++;data.championnat.victoires++;}
+  data.historique.push(`${v?'🏆':'❌'} Champ. ${data.championnat.matchsJoues}/5 · ${sJ}-${sIA}`);
+  const prog=document.getElementById('champProgress');
+  if(data.championnat.matchsJoues>=5){
+    const r=data.championnat.victoires*200;data.coins+=r;
+    prog.innerHTML='';
+    showPopup('🏆 Championnat terminé !',`${data.championnat.victoires}/5 victoires · +${r} coins`);
+    data.championnat={actif:false,matchsJoues:0,victoires:0};
+    document.getElementById('champBtn').disabled=false;
+  }else{
+    prog.innerHTML=`<div style="background:var(--bg2);border-radius:12px;padding:12px;margin:8px auto;max-width:380px;border:1px solid #333">
+      <strong>Championnat en cours</strong> · ${data.championnat.matchsJoues}/5 · ${data.championnat.victoires} vic.
+      <div style="display:flex;gap:5px;justify-content:center;margin-top:8px">
+        ${Array.from({length:5},(_,i)=>`<div style="width:28px;height:28px;border-radius:50%;background:${i<data.championnat.matchsJoues?(i<data.championnat.victoires?'var(--green)':'var(--red)'):'var(--bg3)'};display:flex;align-items:center;justify-content:center;font-size:.75rem">${i<data.championnat.matchsJoues?(i<data.championnat.victoires?'✓':'✗'):'?'}</div>`).join('')}
+      </div></div>`;
+  }
+  postMatch(sJ,v,false);
+}
+
+// ==================== TOURNOI ÉLIMINATION ====================
+const nomsIA=['FC Diablo','Real Virtuel','Bayern Bot','Atlético AI','PSG Digital','Inter Machine','Barça Algo','Man City Bot'];
+function genererEquipeIA(){return{nom:nomsIA[Math.floor(Math.random()*nomsIA.length)],note:70+Math.floor(Math.random()*22)};}
+
+function lancerTournoiElimination(){
+  if(data.equipe.length===0){alert('Pas de joueurs !');return;}
+  if(data.tournoiElim&&data.tournoiElim.actif){afficherBracket();return;}
+  const equipes=[
+    {nom:compteActif||'Toi',note:Math.floor(data.equipe.reduce((s,j)=>s+j.note,0)/data.equipe.length)},
+    ...Array.from({length:7},()=>genererEquipeIA())
+  ];
+  for(let i=equipes.length-1;i>1;i--){const j=1+Math.floor(Math.random()*(i));[equipes[i],equipes[j]]=[equipes[j],equipes[i]];}
+  data.tournoiElim={actif:true,phase:'quart',equipes,resultats:{quart:[],demi:[],finale:null},joueurIdx:0};
+  sauvegarder();
+  document.getElementById('tournoiBtn').textContent='🏆 Jouer le prochain match';
+  afficherBracket();
+}
+
+function jouerMatchTournoi(){
+  const t=data.tournoiElim;
+  if(!t||!t.actif)return;
+  let adversaire=null,phaseLabel='';
+  if(t.phase==='quart'){const pair=Math.floor(t.joueurIdx/2);adversaire=t.equipes[pair*2+(t.joueurIdx%2===0?1:0)];phaseLabel='⚽ Quart de finale';}
+  else if(t.phase==='demi'){const q=t.resultats.quart.map(r=>r.vainqueur);const pos=q.findIndex(e=>e.nom===(compteActif||'Toi'));const p=Math.floor(pos/2);adversaire=q[p*2+(pos%2===0?1:0)];phaseLabel='🏟️ Demi-finale';}
+  else if(t.phase==='finale'){const d=t.resultats.demi.map(r=>r.vainqueur);const pos=d.findIndex(e=>e.nom===(compteActif||'Toi'));adversaire=d[pos===0?1:0];phaseLabel='🏆 FINALE';}
+  if(!adversaire){afficherBracket();return;}
+  data.stats.matchs++;
+  const noteJ=data.equipe.reduce((s,j)=>s+j.note*(j.forme||100)/100,0)/data.equipe.length;
+  const sJ=genererScore(noteJ);const sIA=genererScore(adversaire.note);
+  const v=sJ>sIA;const n=sJ===sIA;
+  const vainqueur=v?{nom:compteActif||'Toi',note:noteJ}:n?(Math.random()>.5?{nom:compteActif||'Toi',note:noteJ}:adversaire):adversaire;
+  const joueurPasse=vainqueur.nom===(compteActif||'Toi');
+  if(joueurPasse)data.stats.victoires++;
+  data.historique.push(`${joueurPasse?'🏆':'❌'} ${phaseLabel} vs ${adversaire.nom} ${sJ}-${sIA}${n?' (pen)':''}`);
+  const res={vainqueur,score:`${sJ}-${sIA}`,penalty:n};
+  if(t.phase==='quart')t.resultats.quart.push(res);
+  else if(t.phase==='demi')t.resultats.demi.push(res);
+  else t.resultats.finale=res;
+  if(!joueurPasse){
+    t.actif=false;showPopup(`❌ Éliminé au ${phaseLabel}`,'Dommage ! Réessaye.');
+    data.tournoiElim=null;
+    document.getElementById('tournoiBtn').textContent='🏆 Tournoi Élimination (8 équipes)';
+    document.getElementById('tournoiBracket').innerHTML='';
+  }else{
+    if(t.phase==='quart')t.phase='demi';
+    else if(t.phase==='demi')t.phase='finale';
+    else{
+      t.actif=false;data.coins+=2000;
+      const packJ=joueursBase.filter(j=>j.rarete==='legend'||j.rarete==='champions');
+      let bonusMsg='';
+      if(packJ.length>0){const j=packJ[Math.floor(Math.random()*packJ.length)];ajouterJoueur(j);bonusMsg=` + ${j.nom} (${j.rarete})`;}
+      showPopup('🏆🎉 CHAMPION DU TOURNOI !',`+2 000 coins${bonusMsg}`);
+      data.tournoiElim=null;
+      document.getElementById('tournoiBtn').textContent='🏆 Tournoi Élimination (8 équipes)';
+    }
+  }
+  postMatch(sJ,v,n);afficherBracket();
+}
+
+function afficherBracket(){
+  const t=data.tournoiElim;
+  const div=document.getElementById('tournoiBracket');
+  if(!t||!t.actif){div.innerHTML='';return;}
+  let html=`<div style="background:var(--bg2);border-radius:14px;padding:14px;margin:10px auto;max-width:500px;border:1px solid #333">
+    <h3 style="color:var(--purple)">🏆 Tournoi Élimination</h3>
+    <p style="font-size:.82rem;color:var(--txt2);margin:6px 0">Phase : <strong style="color:var(--acc)">${t.phase==='quart'?'Quart de finale':t.phase==='demi'?'Demi-finale':'FINALE'}</strong></p>
+    <div style="margin:10px 0">`;
+  t.equipes.forEach((e,i)=>{
+    const estJoueur=i===0;
+    html+=`<div style="display:flex;justify-content:space-between;padding:5px 10px;border-radius:7px;margin:3px 0;background:${estJoueur?'rgba(255,179,0,.1)':'var(--bg3)'};font-size:.8rem">
+      <span>${estJoueur?'⭐':''} ${e.nom}</span><span style="color:var(--txt2)">Note: ${Math.round(e.note)}</span></div>`;
+  });
+  html+=`</div>`;
+  if(t.resultats.quart.length>0){
+    html+=`<div style="font-size:.78rem;color:var(--txt2);margin:6px 0">`;
+    t.resultats.quart.forEach(r=>html+=`<div>✓ ${r.vainqueur.nom} qualifié (${r.score})</div>`);
+    html+=`</div>`;
+  }
+  html+=`<button onclick="jouerMatchTournoi()" class="btn-purple" style="width:100%;margin-top:10px">⚽ Jouer le match</button></div>`;
+  div.innerHTML=html;
+}
+
+// ==================== DIVISION ====================
+function majDivision(victoire){
+  if(!data.division)data.division={numero:10,progression:0};
+  const div=data.division;
+  if(victoire){
+    div.progression++;
+    if(div.progression>=10&&div.numero>1){div.numero--;div.progression=0;showPopup('🔥 Promotion !',`Division ${div.numero} atteinte !`);data.historique.push(`⬆️ Promotion Div.${div.numero}`);}
+  }else{
+    if(div.progression>0)div.progression--;
+    else if(div.numero<10){div.numero++;div.progression=7;showPopup('⬇️ Relégation',`Division ${div.numero}...`);data.historique.push(`⬇️ Relégation Div.${div.numero}`);}
+  }
+  majDivisionDisplay();
+  document.getElementById('divInfo').textContent=`🏟️ Div.${div.numero}`;
+}
+
+function majDivisionDisplay(){
+  const div=data.division||{numero:10,progression:0};
+  document.getElementById('divDisplay').innerHTML=`
+    <h3 style="color:var(--acc)">🏟️ Division ${div.numero}</h3>
+    <p style="font-size:.82rem;color:var(--txt2)">${div.progression}/10 victoires pour la promotion</p>
+    <div style="background:#333;border-radius:6px;height:8px;margin-top:8px;overflow:hidden">
+      <div style="width:${div.progression*10}%;height:100%;background:var(--green);border-radius:6px;transition:.3s"></div>
+    </div>`;
+}
+
+// ==================== MARCHÉ ====================
+function switchMarche(mode){
+  ['vente','achat','encheres'].forEach(m=>{
+    document.getElementById(`marche${m.charAt(0).toUpperCase()+m.slice(1)}`).style.display=m===mode?'block':'none';
+  });
+  document.getElementById('mVenteBtn').className=mode==='vente'?'btn-green':'btn-secondary';
+  document.getElementById('mAchatBtn').className=mode==='achat'?'':'btn-secondary';
+  document.getElementById('mEncheresBtn').className=mode==='encheres'?'btn-blue':'btn-secondary';
+  if(mode==='achat')genererMarche();
+  if(mode==='encheres')afficherEncheresSection();
+}
+
+function afficherMarche(){
+  const vDiv=document.getElementById('marcheVenteList');vDiv.innerHTML='';
+  if(data.equipe.length===0)vDiv.innerHTML='<p style="color:var(--txt2)">Aucun joueur</p>';
+  else data.equipe.forEach((j,i)=>vDiv.appendChild(creerCarte(j,i,'marche_vente')));
+}
+
+function genererMarche(){
+  const now=Date.now();
+  const elapsed=Math.floor((now-(marketState.derniereMaj||0))/1000);
+  if(!marketState.cartes||marketState.cartes.length===0||elapsed>=300){
+    const dispo=joueursBase.filter(j=>!data.equipe.some(p=>cleJoueur(p)===cleJoueur(j)));
+    marketState.cartes=[...dispo].sort(()=>Math.random()-.5).slice(0,6);
+    marketState.derniereMaj=now;marketState.tempsRestant=300;
+  }else marketState.tempsRestant=Math.max(300-elapsed,0);
+  const div=document.getElementById('marcheAchatList');div.innerHTML='';
+  marketState.cartes.forEach(j=>div.appendChild(creerCarte(j,-1,'marche_achat')));
+  document.getElementById('timerMarche').innerHTML=`⏳ Renouvellement dans ${formatTemps(marketState.tempsRestant)}`;
+  if(marketState.intervalId)clearInterval(marketState.intervalId);
+  marketState.intervalId=setInterval(()=>{
+    marketState.tempsRestant=Math.max((marketState.tempsRestant||0)-1,0);
+    const el=document.getElementById('timerMarche');
+    if(el)el.innerHTML=`⏳ Renouvellement dans ${formatTemps(marketState.tempsRestant)}`;
+    if(marketState.tempsRestant<=0){marketState.cartes=[];genererMarche();}
+  },1000);
+}
+
+function formatTemps(s){const m=Math.floor(s/60);return`${m}:${String(s%60).padStart(2,'0')}`;}
+
+function acheterJoueurMarche(nom,rarete,note,prix){
+  if(data.coins<prix){showPopup('❌ Insuffisant',`${prix} coins requis`);return;}
+  const j=joueursBase.find(j=>j.nom===nom&&j.rarete===rarete&&j.note===note);
+  if(!j)return;
+  ajouterJoueur(j);data.coins-=prix;
+  marketState.cartes=marketState.cartes.filter(c=>cleJoueur(c)!==cleJoueur(j));
+  sauvegarder();majUI();genererMarche();
+}
+
+// ==================== ENCHÈRES ====================
+const botsNoms=['AlgoFCBot','TradeMaster99','FutInvestor','BidKing_AI','MarketShark'];
+
+function lancerEnchere(idx){
+  if(encheresState.actif){showPopup('⚠️ Enchère en cours','Attends la fin de l\'enchère actuelle !');return;}
+  const j=data.equipe[idx];
+  const prixBase=Math.floor((prixMarche[j.rarete]||200)*.4);
+  encheresState={actif:true,joueurIdx:idx,prixActuel:prixBase,prochainBot:Date.now()+getRandBotDelay(),log:[`🔨 Mise à prix : ${prixBase} coins`],timerFin:Date.now()+10*60*1000,intervalId:null,joueur:j};
+  switchMarche('encheres');
+  afficherEncheresSection();
+  encheresState.intervalId=setInterval(tickEnchere,2000);
+}
+
+function getRandBotDelay(){return(20+Math.floor(Math.random()*60))*1000;}
+
+function tickEnchere(){
+  if(!encheresState.actif)return;
+  const now=Date.now();
+  if(now>=encheresState.prochainBot&&now<encheresState.timerFin){
+    const vrai=prixMarche[encheresState.joueur.rarete]||200;
+    const ratio=encheresState.prixActuel/vrai;
+    const prob=ratio<0.5?0.85:ratio<0.7?0.6:ratio<0.9?0.35:0.15;
+    if(Math.random()<prob){
+      const hausse=Math.floor(encheresState.prixActuel*(0.05+Math.random()*0.12));
+      encheresState.prixActuel+=hausse;
+      const bot=botsNoms[Math.floor(Math.random()*botsNoms.length)];
+      encheresState.log.unshift(`🤖 ${bot} : ${encheresState.prixActuel} coins (+${hausse})`);
+      if(encheresState.log.length>12)encheresState.log.pop();
+    }
+    encheresState.prochainBot=now+getRandBotDelay();
+  }
+  if(now>=encheresState.timerFin){terminerEnchere();return;}
+  afficherEncheresSection();
+}
+
+function surencherir(){
+  if(!encheresState.actif)return;
+  const min=Math.floor(encheresState.prixActuel*1.06);
+  const montant=parseInt(prompt(`Mise actuelle : ${encheresState.prixActuel} coins\nTa mise (min ${min}) :`));
+  if(isNaN(montant)||montant<min){alert(`Mise minimum : ${min} coins`);return;}
+  if(data.coins<montant){showPopup('❌ Insuffisant',`Tu as ${data.coins} coins`);return;}
+  encheresState.prixActuel=montant;
+  encheresState.log.unshift(`⭐ TOI : ${montant} coins`);
+  encheresState.prochainBot=Date.now()+getRandBotDelay()*.5;
+  afficherEncheresSection();
+}
+
+function terminerEnchere(){
+  clearInterval(encheresState.intervalId);
+  const j=encheresState.joueur;
+  const idx=encheresState.joueurIdx;
+  const prix=encheresState.prixActuel;
+  const derniereLigne=encheresState.log[0]||'';
+  const joueurGagne=derniereLigne.includes('TOI');
+  if(joueurGagne){showPopup('Pas vendu',`Aucun bot n'a surenchéri ! ${j.nom} revient dans ton équipe.`);}
+  else{data.equipe.splice(idx,1);data.coins+=prix;data.quetes.vente++;showPopup('💰 Vendu aux enchères !',`${j.nom} vendu pour ${prix} coins !`);}
+  encheresState={actif:false,joueurIdx:-1,prixActuel:0,log:[],timerFin:0,intervalId:null};
+  sauvegarder();majUI();afficherEquipe();
+  document.getElementById('encheresContent').innerHTML='<p style="color:var(--txt2);padding:20px">Lance une enchère depuis ton équipe (bouton 📈 sur une carte)</p>';
+}
+
+function afficherEncheresSection(){
+  const div=document.getElementById('encheresContent');
+  if(!encheresState.actif){div.innerHTML='<p style="color:var(--txt2);padding:20px">Lance une enchère depuis ton équipe en cliquant sur 📈 sur une carte joueur</p>';return;}
+  const j=encheresState.joueur;
+  const restant=Math.max(0,Math.floor((encheresState.timerFin-Date.now())/1000));
+  const vrai=prixMarche[j.rarete]||200;
+  const pct=Math.min(100,Math.round(encheresState.prixActuel/vrai*100));
+  div.innerHTML=`<div style="max-width:460px;margin:0 auto">
+    <div class="encheres-card">
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+        ${j.img?`<img src="${j.img}" style="height:70px;object-fit:contain;border-radius:8px" onerror="this.style.display='none'">`:''}
+        <div><strong>${j.nom}</strong><br>
+          <span style="font-size:.78rem;color:var(--txt2)">${j.rarete.toUpperCase()} · Note ${j.note}</span><br>
+          <span style="font-size:.76rem;color:var(--txt2)">Prix marché ≈ ${vrai} coins</span>
+        </div>
+      </div>
+      <div style="background:var(--bg3);border-radius:8px;padding:10px;margin:8px 0;text-align:center">
+        <div style="font-size:1.4rem;font-weight:900;color:var(--green)">${encheresState.prixActuel} coins</div>
+        <div style="font-size:.75rem;color:var(--txt2)">${pct}% du prix marché</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;margin:6px 0">
+        <span>⏱️ Fin dans : <strong style="color:${restant<60?'var(--red)':'var(--acc)'}">${formatTemps(restant)}</strong></span>
+        <span style="color:var(--txt2)">${encheresState.log.length} offres</span>
+      </div>
+      <div class="encheres-log">${encheresState.log.map(l=>`<div style="padding:2px 0;border-bottom:1px solid #333">${l}</div>`).join('')}</div>
+      <div style="display:flex;gap:6px;margin-top:10px">
+        <button onclick="surencherir()" class="btn-green" style="flex:1">⬆️ Surenchérir</button>
+        <button onclick="terminerEnchere()" class="btn-danger" style="flex:1">🏁 Terminer</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ==================== CATALOGUE ====================
+function afficherCatalogue(){document.getElementById('catalogueModal').style.display='flex';filtrerCatalogue();}
+function fermerCatalogue(){document.getElementById('catalogueModal').style.display='none';}
+
+function filtrerCatalogue(){
+  const val=document.getElementById('catalogueFilter').value;
+  const pos=document.getElementById('catalogueFilterPos').value;
+  const list=document.getElementById('catalogueList');
+  list.innerHTML='';
+  const filtered=joueursBase.filter(j=>
+    (val==='all'||j.rarete===val)&&
+    (pos==='all'||j.position===pos)
+  );
+  const possedes=filtered.filter(j=>data.equipe.some(p=>cleJoueur(p)===cleJoueur(j))).length;
+  document.getElementById('catalogueCount').textContent=`${possedes}/${filtered.length} possédés`;
+  filtered.forEach(j=>{
+    const possede=data.equipe.some(p=>cleJoueur(p)===cleJoueur(j));
+    const c=document.createElement('div');
+    c.className=`card ${j.rarete}${possede?'':' locked'}`;
+    c.innerHTML=`${j.img?`<img src="${j.img}" alt="${j.nom}" onerror="this.style.display='none'">`:''}
+      <div class="rating">${j.note}</div><div class="position">${j.position}</div><div class="player-name">${j.nom}</div>`;
+    list.appendChild(c);
+  });
+}
+
+function afficherRegles(){document.getElementById('reglesModal').style.display='flex';}
+function fermerRegles(){document.getElementById('reglesModal').style.display='none';}
+
+// ==================== PASSE ====================
+function gagnerXPSaison(q){
+  saison.xp+=q;
+  while(saison.xp>=saison.xpNext&&saison.niveau<saison.max){saison.xp-=saison.xpNext;saison.niveau++;donnerRecompensePasse(saison.niveau);}
+  majPasse();sauvegarder();
+}
+function donnerRecompensePasse(n){
+  const r=recompensesPasse[n-1];if(!r)return;
+  if(r.type==='coins'){data.coins+=r.valeur;showPopup(`🎫 Palier ${n} !`,`+${r.valeur} coins`);}
+  else if(r.type==='pack'){showPopup(`🎫 Palier ${n} !`,`Pack ${r.valeur} débloqué !`);}
+  else if(r.type==='special'){const pool=joueursBase.filter(j=>j.rarete==='champions');if(pool.length>0){const j=pool[Math.floor(Math.random()*pool.length)];ajouterJoueur(j);showPopup(`🎫 Palier ${n} !`,`Joueur Champions : ${j.nom}`);}}
+  else if(r.type==='pack_legend_plus'){data.coins+=r.valeur;showPopup(`🏆 Palier MAX ${n} !`,`+${r.valeur} coins`);}
+}
+function majPasse(){
+  const h=document.getElementById('passeHeader');
+  if(h)h.innerHTML=`🎫 Niveau ${saison.niveau}/50 · ${saison.xp}/${saison.xpNext} XP`;
+  const b=document.getElementById('xpBarFill');
+  if(b)b.style.width=`${Math.min(100,(saison.xp/saison.xpNext)*100)}%`;
+  renderPaliers();
+}
+function renderPaliers(){
+  const c=document.getElementById('paliersList');if(!c)return;c.innerHTML='';
+  recompensesPasse.forEach((r,i)=>{
+    const l=i+1;
+    let label=r.type==='coins'?`💰 +${r.valeur}`:r.type==='pack'?`🎁 Pack ${r.valeur}`:r.type==='special'?'⚽ Joueur UCL':r.type==='pack_legend_plus'?`🏆 +${r.valeur}coins`:`⭐ +${r.valeur}XP`;
+    const card=document.createElement('div');
+    card.className=`passe-card${l<saison.niveau?' reached':''}${l===saison.niveau?' current':''}`;
+    card.innerHTML=`<div class="lvl">Palier ${l} ${l<saison.niveau?'✅':l===saison.niveau?'🔥':''}</div><div class="reward">${label}</div>`;
+    c.appendChild(card);
+  });
+}
+
+// ==================== RÉALISATIONS ====================
+function getValeurReal(r){
+  if(r.type==='victoires')return data.stats.victoires;
+  if(r.type==='matchs')return data.stats.matchs;
+  if(r.type==='equipe')return data.equipe.length;
+  if(r.type==='coins')return data.coins;
+  if(r.type==='buts')return data.butsTotal||0;
+  if(r.type==='division')return 11-(data.division||{numero:10}).numero;
+  if(r.type==='ouverture')return data.quetes.ouverture||0;
+  return 0;
+}
+function getCibleReal(r){if(r.type==='division')return 11-r.cible;return r.cible;}
+
+function verifierRealisations(){
+  if(!data.realisations||data.realisations.length===0)
+    data.realisations=realisationsBase.map(r=>({...r,debloquee:false}));
+  realisationsBase.forEach(rb=>{
+    if(!data.realisations.find(r=>r.id===rb.id))data.realisations.push({...rb,debloquee:false});
+  });
+  data.realisations.forEach(r=>{
+    const v=getValeurReal(r),c=getCibleReal(r);
+    if(v>=c&&!r.debloquee){r.debloquee=true;showPopup(`${r.emoji||'🏅'} Réalisation !`,`"${r.nom}" · ${r.desc}`);}
+  });
+}
+
+function afficherRealisations(){
+  verifierRealisations();
+  const div=document.getElementById('realisationsList');div.innerHTML='';
+  const cats={
+    '🏆 Victoires':data.realisations.filter(r=>['v1','v2','v3','v4','v5'].includes(r.id)),
+    '⚽ Matchs joués':data.realisations.filter(r=>['m1','m2','m3'].includes(r.id)),
+    '🎯 Buts':data.realisations.filter(r=>['b1','b2','b3'].includes(r.id)),
+    '📚 Collection':data.realisations.filter(r=>['c1','c2','c3','c4','c5','c6','c7'].includes(r.id)),
+    '💰 Richesse':data.realisations.filter(r=>['r1','r2','r3','r4'].includes(r.id)),
+    '🏟️ Division':data.realisations.filter(r=>['d1','d2','d3'].includes(r.id)),
+    '🎁 Packs':data.realisations.filter(r=>['p1','p2','p3'].includes(r.id)),
+  };
+  for(const[cat,liste]of Object.entries(cats)){
+    if(!liste.length)continue;
+    const bloc=document.createElement('div');
+    bloc.innerHTML=`<div class="cat-title">${cat} <span style="font-size:.75rem;font-weight:400;color:var(--txt2)">${liste.filter(r=>r.debloquee).length}/${liste.length}</span></div>`;
+    const grid=document.createElement('div');grid.className='real-grid';
+    liste.forEach(r=>{
+      const v=getValeurReal(r),c=getCibleReal(r);
+      const pct=Math.min(100,Math.floor((v/c)*100));
+      const card=document.createElement('div');
+      card.className=`real-card ${r.debloquee?'completed':'locked'}`;
+      card.innerHTML=`<h4>${r.emoji||'🏅'} ${r.nom}</h4>
+        <p class="real-desc">${r.desc}</p>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="real-meta" style="margin-top:5px">
+          <span style="font-size:10px;color:var(--txt2)">${Math.min(v,c).toLocaleString()} / ${c.toLocaleString()}</span>
+          <span class="real-badge ${r.debloquee?'ok':''}">${r.debloquee?'✅':'🔒'}</span>
+        </div>`;
+      grid.appendChild(card);
+    });
+    bloc.appendChild(grid);div.appendChild(bloc);
+  }
+  sauvegarder();
+}
+
+// ==================== STATS ====================
+function afficherStats(){
+  const div=document.getElementById('statsContent');
+  const eq=data.equipe;
+  const tauxV=data.stats.matchs>0?((data.stats.victoires/data.stats.matchs)*100).toFixed(1):0;
+  const moy=eq.length>0?(eq.reduce((s,j)=>s+j.note,0)/eq.length).toFixed(1):0;
+  const buteurs=[...eq].sort((a,b)=>(b.buts||0)-(a.buts||0)).slice(0,10);
+  const passeurs=[...eq].sort((a,b)=>(b.passes||0)-(a.passes||0)).slice(0,5);
+  div.innerHTML=`
+    <div class="stats-grid">
+      <div class="stat-card"><div class="val">${data.stats.matchs}</div><div class="lbl">Matchs joués</div></div>
+      <div class="stat-card"><div class="val">${data.stats.victoires}</div><div class="lbl">Victoires</div></div>
+      <div class="stat-card"><div class="val">${tauxV}%</div><div class="lbl">Taux victoire</div></div>
+      <div class="stat-card"><div class="val">${data.butsTotal||0}</div><div class="lbl">Buts marqués</div></div>
+      <div class="stat-card"><div class="val">${eq.length}</div><div class="lbl">Joueurs</div></div>
+      <div class="stat-card"><div class="val">${moy}</div><div class="lbl">Note moyenne</div></div>
+      <div class="stat-card"><div class="val">Div.${(data.division||{numero:10}).numero}</div><div class="lbl">Division actuelle</div></div>
+      <div class="stat-card"><div class="val">${data.coins.toLocaleString()}</div><div class="lbl">Coins</div></div>
+    </div>
+    <h3 style="margin:16px 0 8px;text-align:left">⚽ Classement des buteurs</h3>
+    ${buteurs.length===0?'<p style="color:var(--txt2);font-size:.83rem">Jouez des matchs pour voir le classement !</p>':
+      buteurs.map((j,i)=>`<div class="buteur-row">
+        <span class="buteur-rank">${i+1}</span>
+        <span>${j.nom} <span style="font-size:.75rem;color:var(--txt2)">${j.position}</span></span>
+        <span style="font-weight:700;color:var(--acc)">⚽ ${j.buts||0}</span>
+      </div>`).join('')}
+    <h3 style="margin:16px 0 8px;text-align:left">🎯 Top passeurs</h3>
+    ${passeurs.length===0?'<p style="color:var(--txt2);font-size:.83rem">Aucune passe enregistrée</p>':
+      passeurs.map((j,i)=>`<div class="buteur-row">
+        <span class="buteur-rank">${i+1}</span>
+        <span>${j.nom}</span>
+        <span style="font-weight:700;color:var(--blue)">🎯 ${j.passes||0}</span>
+      </div>`).join('')}
+    <h3 style="margin:16px 0 8px;text-align:left">🃏 Répartition des raretés</h3>
+    ${['bronze','silver','gold','legend','Prime','mythic','champions','HonourableMentionTOTY','TOTY','uel_primetime','uecl_primetime','Ligue1','Laliga','PL','FutBirthday','StarPerformer','Answerthecall'].map(r=>{
+      const n=eq.filter(j=>j.rarete===r).length;
+      if(n===0)return'';
+      const pct=Math.round(n/eq.length*100);
+      return`<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.82rem">
+        <span style="width:130px;text-align:right">${r}</span>
+        <div style="flex:1;background:#333;border-radius:4px;height:12px;overflow:hidden">
+          <div style="width:${pct}%;height:100%;background:var(--acc);border-radius:4px"></div>
+        </div>
+        <span style="width:30px;font-weight:700">${n}</span>
+      </div>`;
+    }).join('')}`;
+}
+
+// ==================== POPUP ====================
+function showPopup(titre,msg){
+  document.getElementById('resultTitle').textContent=titre;
+  document.getElementById('resultCoins').textContent=msg;
+  document.getElementById('resultPopup').style.display='flex';
+}
+function closePopup(){document.getElementById('resultPopup').style.display='none';}
+
+// ==================== INIT ====================
+(function(){
+  const session=localStorage.getItem('fcweb_session');
+  if(session){
+    const comptes=getComptes();
+    if(comptes[session]){compteActif=session;chargerSauvegarde();demarrerJeu();}
+  }
+})();
+
+['catalogueModal','reglesModal','playerDetailModal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.style.display='none';});
+});
+
+function addSecretCoins(){
+  if(typeof data!=='undefined'){data.coins+=1000000;sauvegarder();majUI();}
+}
+
+document.getElementById('loginPass').addEventListener('keyup',e=>{if(e.key==='Enter')seConnecter();});
+document.getElementById('regPass2').addEventListener('keyup',e=>{if(e.key==='Enter')sInscrire();});
+</script>
+</body>
+</html>
